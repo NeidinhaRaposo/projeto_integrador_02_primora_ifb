@@ -9,7 +9,8 @@ class Vendedor(models.Model):
 
 
 class Cliente(models.Model):
-    id_cliente = models.AutoField(primary_key=True)
+    id = models.AutoField(primary_key=True)
+    id_cliente = models.CharField(max_length=20, unique=True)
     razao_social = models.CharField(max_length=200)
     cnpj_normalizado = models.CharField(max_length=14)
     telefone_normalizado = models.CharField(max_length=20, null=True, blank=True)
