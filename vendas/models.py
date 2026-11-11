@@ -4,6 +4,10 @@ class Vendedor(models.Model):
     id_vendedor = models.AutoField(primary_key=True)
     nome_vendedor = models.CharField(max_length=100)
 
+    class Meta:
+        verbose_name = 'Vendedor'
+        verbose_name_plural = 'Vendedores'
+
     def __str__(self):
         return self.nome_vendedor
 
