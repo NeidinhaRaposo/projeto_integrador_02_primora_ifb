@@ -37,11 +37,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
-    'rest_framework.authtoken',
-    'django_filters',
-    'drf_spectacular',
-    'vendas',
+    'rest_framework', # Django REST Framework (API)
+    'rest_framework.authtoken', # login por token
+    'django_filters', # filtros pela URL
+    'drf_spectacular', # documentação da API (Redoc)
+    'vendas', # app com os models, views e serializers
 ]
 
 MIDDLEWARE = [
@@ -107,9 +107,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'pt-br'
+LANGUAGE_CODE = 'pt-br' # idioma do admin e das mensagens
 
-TIME_ZONE = 'America/Sao_Paulo'
+TIME_ZONE = 'America/Sao_Paulo' # fuso horário de Brasília
 
 USE_I18N = True
 
@@ -131,16 +131,21 @@ MAILERS = {
     },
 }
 
+# Configurações gerais do Django REST Framework
 REST_FRAMEWORK = {
+    # Formas de login aceitas: token (programas) e sessão (navegador)
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
+    # Sem login só consulta (GET); com login faz o CRUD completo
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
+    # Ativa os filtros pela URL
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
+    # Gera a documentação da API (drf-spectacular)
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
