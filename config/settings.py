@@ -149,3 +149,13 @@ REST_FRAMEWORK = {
     # Gera a documentação da API (drf-spectacular)
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
+
+# Configurações da documentação gerada pelo drf-spectacular
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API da Distribuidora Vetor',  # título exibido no topo da documentação
+    'DESCRIPTION': 'API REST para consulta e gerenciamento de clientes e vendedores. Consultas são públicas; criar, editar e excluir exigem token.',
+    'VERSION': '1.0.0',                     # versão da API
+    'SERVE_INCLUDE_SCHEMA': False,          # não lista a própria rota do schema na documentação
+    # Fixa uma versão estável do Redoc
+    'REDOC_DIST': 'https://cdn.jsdelivr.net/npm/redoc@2.1.5',
+}

@@ -8,16 +8,22 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 # Permite filtrar pela URL
 from django_filters.rest_framework import DjangoFilterBackend
+# Ferramentas do drf-spectacular para descrever as rotas na documentação
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from .models import Vendedor, Cliente
 from .serializers import VendedorSerializer, ClienteSerializer
 
 
-# CRUD de vendedores: listar, consultar, criar, editar e excluir
+# CRUD de vendedores. Consulta liberada; criar, editar e excluir exigem token
 class VendedorViewSet(viewsets.ModelViewSet):
     queryset = Vendedor.objects.all().order_by('id_vendedor')  # dados usados, em ordem
     serializer_class = VendedorSerializer  # conversor para JSON
 
     # Rota extra: /api/vendedores/{id}/clientes/
+    @extend_schema(
+        summary='Listar os clientes de um vendedor',
+        responses=ClienteSerializer(many=True),  # a resposta é uma lista de clientes
+    )
     @action(detail=True, methods=['get'])
     def clientes(self, request, pk=None):
         vendedor = self.get_object()  # busca o vendedor pelo id (404 se não existir)
@@ -26,7 +32,7 @@ class VendedorViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-# CRUD de clientes: listar, consultar, criar, editar e excluir
+# CRUD de clientes. Consulta liberada; criar, editar e excluir exigem token
 class ClienteViewSet(viewsets.ModelViewSet):
     queryset = Cliente.objects.all().order_by('id')  # dados usados, em ordem
     serializer_class = ClienteSerializer  # conversor para JSON
@@ -35,7 +41,15 @@ class ClienteViewSet(viewsets.ModelViewSet):
     filterset_fields = ['id_cliente', 'bairro_normalizado', 'vendedor', 'cnpj_normalizado']
 
     # Rota extra: /api/clientes/bairro/{nome}/
-    @action(detail=False, methods=['get'], url_path=r'bairro/(?P<nome>[^/]+)')
+    @extend_schema(
+        summary='Listar os clientes de um bairro',
+        parameters=[OpenApiParameter(
+            'nome', str, OpenApiParameter.PATH,
+            description='Nome do bairro, exatamente como está no banco de dados (diferencia maiúsculas de minúsculas e acentos)',
+        )],
+        responses=ClienteSerializer(many=True),
+    )
+    @action(filter_backends=[], detail=False, methods=['get'], url_path=r'bairro/(?P<nome>[^/]+)')
     def por_bairro(self, request, nome=None):
         # iexact: compara sem diferenciar maiúsculas de minúsculas
         clientes = Cliente.objects.filter(bairro_normalizado__iexact=nome).order_by('id')
@@ -43,7 +57,15 @@ class ClienteViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     # Rota extra: /api/clientes/vendedor/{id}/
-    @action(detail=False, methods=['get'], url_path=r'vendedor/(?P<vendedor_id>[0-9]+)')
+    @extend_schema(
+        summary='Listar os clientes de um vendedor',
+        parameters=[OpenApiParameter(
+            'vendedor_id', int, OpenApiParameter.PATH,
+            description='Número (id_vendedor) do vendedor',
+        )],
+        responses=ClienteSerializer(many=True),
+    )
+    @action(filter_backends=[],detail=False, methods=['get'], url_path=r'vendedor/(?P<vendedor_id>[0-9]+)')
     def por_vendedor(self, request, vendedor_id=None):
         # Devolve 404 se o vendedor não existir
         vendedor = get_object_or_404(Vendedor, pk=vendedor_id)

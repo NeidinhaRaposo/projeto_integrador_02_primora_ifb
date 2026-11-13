@@ -6,6 +6,8 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 # View pronta do DRF que recebe usuário e senha e devolve o token
 from rest_framework.authtoken.views import obtain_auth_token
+# Views do drf-spectacular: o arquivo de schema e a página Redoc
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView
 # ViewSets criados em vendas/views.py
 from vendas.views import VendedorViewSet, ClienteViewSet
 
@@ -18,5 +20,7 @@ router.register(r'clientes', ClienteViewSet)     # /api/clientes/
 urlpatterns = [
     path('admin/', admin.site.urls),                     # painel administrativo
     path('api/auth/token/', obtain_auth_token),          # POST com username e password devolve o token
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),  # arquivo do schema OpenAPI
+    path('api/docs/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),  # documentação em Redoc
     path('api/', include(router.urls)),                  # rotas da API sob o prefixo /api/
 ]
