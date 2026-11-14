@@ -83,10 +83,16 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+
+# Banco de dados: PostgreSQL, com as credenciais lidas do arquivo .env
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',       # usa o PostgreSQL (antes: SQLite)
+        'NAME': os.environ['DB_NAME'],                   # nome do banco
+        'USER': os.environ['DB_USER'],                   # usuário do banco
+        'PASSWORD': os.environ['DB_PASSWORD'],           # senha
+        'HOST': os.environ.get('DB_HOST', 'localhost'),  # onde o banco está
+        'PORT': os.environ.get('DB_PORT', '5432'),       # porta do PostgreSQL
     }
 }
 
