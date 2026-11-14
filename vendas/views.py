@@ -8,6 +8,10 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 # Permite filtrar pela URL
 from django_filters.rest_framework import DjangoFilterBackend
+# Erro que o Django lança ao tentar apagar algo protegido (on_delete=PROTECT)
+from django.db.models import ProtectedError
+# Códigos de status HTTP com nomes legíveis (ex.: status.HTTP_409_CONFLICT)
+from rest_framework import status
 # Ferramentas do drf-spectacular para descrever as rotas na documentação
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from .models import Vendedor, Cliente
@@ -18,6 +22,17 @@ from .serializers import VendedorSerializer, ClienteSerializer
 class VendedorViewSet(viewsets.ModelViewSet):
     queryset = Vendedor.objects.all().order_by('id_vendedor')  # dados usados, em ordem
     serializer_class = VendedorSerializer  # conversor para JSON
+    # tratamento de exceções para vendedores que ainda têm clientes
+    def destroy(self, request, *args, **kwargs):
+        try:
+            # tenta excluir normalmente
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            # se o vendedor tiver clientes vinculados devolve uma mensagem e um código 409 (conflito)
+            return Response(
+                {'detail': 'Não é possível excluir este vendedor porque ele possui clientes vinculados. Exclua ou transfira os clientes antes de excluir o vendedor.'},
+                status=status.HTTP_409_CONFLICT,
+            )
 
     # Rota extra: /api/vendedores/{id}/clientes/
     @extend_schema(
