@@ -1,118 +1,235 @@
+# 🌷 Projeto Integrador 02 — Primora
 
-# Projeto Integrador 02 — Primora
+<div align="center">
+
+### 📊 Tratamento, Validação e Organização de Dados Cadastrais
 
 **Bolsa Futuro Digital | Instituto Federal de Brasília (IFB)**
 
-## Sobre o projeto
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
-O Projeto Primora tem como objetivo desenvolver uma solução para tratamento, padronização, validação, armazenamento e disponibilização de dados cadastrais de clientes e vendedores.
+**🚀 Repositório oficial do Projeto Integrador Primora**
 
-O projeto contempla rotinas de processamento de dados com Python e Pandas, além da integração prevista com PostgreSQL e uma API desenvolvida em Django.
+</div>
 
-## Tecnologias
+---
 
-- Python
-- Pandas
-- Django e Django REST Framework
-- PostgreSQL
-- API ViaCEP
-- Git e GitHub
+## 🌟 Sobre o projeto
 
-## Estrutura do projeto
+O **Projeto Integrador Primora** tem como objetivo desenvolver uma solução para **tratamento, padronização, validação, armazenamento e disponibilização de dados cadastrais** de clientes e vendedores.
+
+A solução contempla duas frentes de desenvolvimento:
+
+- 🐍 **Tratamento de dados:** processamento, padronização e auditoria com Python e Pandas.
+- 🌐 **API REST:** desenvolvimento de uma aplicação Django REST Framework, com persistência em PostgreSQL.
+
+As duas frentes estão sendo desenvolvidas em paralelo, com integração prevista para a etapa final.
+
+---
+
+## 🛠️ Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+|---|---|
+| 🐍 **Python** | Desenvolvimento das rotinas de processamento e validação |
+| 🐼 **Pandas** | Leitura, análise e tratamento dos dados |
+| 🐘 **PostgreSQL** | Persistência dos dados na aplicação |
+| 🌐 **Django** | Desenvolvimento da aplicação web |
+| 🔗 **Django REST Framework** | Construção da API REST |
+| 📍 **ViaCEP** | Consulta e conferência de endereços |
+| 🔧 **Git e GitHub** | Controle de versões e colaboração |
+
+---
+
+## 📁 Estrutura do projeto
+
+A estrutura da etapa de tratamento de dados está organizada da seguinte forma:
 
 ```text
-projeto_integrador_02_primora_ifb/
-├── dados/
-│   └── tratados/
-├── documentacao/
-├── scripts/
+📦 projeto_integrador_02_primora_ifb
+│
+├── 📂 dados
+│   ├── 02-clientes_distribuidora_vetor.csv
+│   └── 📂 tratados
+│       ├── clientes_tratados.csv
+│       ├── auditoria_tratamento.csv
+│       ├── auditoria_emails.csv
+│       ├── auditoria_enderecos.csv
+│       └── validacao_ceps.csv
+│
+├── 📂 scripts
+│   ├── analise_inicial.py
+│   ├── tratamento_dados.py
+│   ├── validar_cnpjs.py
+│   ├── consulta_cep.py
+│   └── comparar_enderecos.py
+│
+├── 📂 documentacao
+│   └── Documentos técnicos de análise e validação
+│
 ├── README.md
 └── requirements.txt
 ```
 
-A estrutura acima representa os componentes da etapa de tratamento de dados. O projeto também possui desenvolvimento de componentes Django em branch específica, cuja integração ainda será realizada.
+> **📌 Observação:** os componentes da aplicação Django estão sendo desenvolvidos em branch específica. A estrutura acima representa a etapa de tratamento de dados.
 
-## Tratamento dos dados
+---
 
-A base analisada contém **47 clientes e 11 campos cadastrais**.
+## 📊 Processamento dos dados
 
-Foram realizadas rotinas de padronização e conferência de:
+A base original contém **47 clientes e 11 campos cadastrais**.
 
-- Bairros e regiões administrativas
-- Telefones fixos e celulares
-- Datas de cadastro
-- Formatação dos CNPJs
-- Identificadores de clientes
-- Razões sociais
-- Endereços de e-mail
-- CEPs e informações de localização
-- Cidades e unidades federativas
-- Vendedores responsáveis
+| Área | Atividade |
+|---|---|
+| 🏘️ **Bairros** | Padronização de nomes e regiões administrativas |
+| 📱 **Telefones** | Padronização de formatos |
+| 📅 **Datas** | Padronização das datas de cadastro |
+| 🪪 **CNPJs** | Formatação e validação dos dígitos verificadores |
+| 🆔 **Identificadores** | Conferência dos códigos de clientes |
+| 🏢 **Razões sociais** | Verificação das informações cadastradas |
+| 📧 **E-mails** | Identificação de inconsistências |
+| 📍 **CEPs** | Consulta e análise de endereços |
+| 🏙️ **Cidades e UFs** | Verificação das informações de localização |
+| 👥 **Vendedores** | Conferência dos responsáveis cadastrados |
 
-## Resultados das auditorias
+---
+
+## 🔎 Resultados das auditorias
+
+### ✅ Alterações registradas
+
+| Tipo de alteração | Quantidade |
+|---|---:|
+| 🏘️ Bairros | 33 |
+| 📱 Telefones | 25 |
+| 📅 Datas | 24 |
+| 🪪 Formatação de CNPJs | 9 |
+| **📊 Total de alterações** | **91** |
+
+### ⚠️ Inconsistências identificadas
 
 | Verificação | Resultado |
-|---|---:|
-| Clientes analisados | 47 |
-| Campos cadastrais revisados | 11 |
-| Alterações de bairros | 33 |
-| Alterações de telefones | 25 |
-| Alterações de datas | 24 |
-| Alterações de formatação de CNPJs | 9 |
-| Total de transformações auditadas | 91 |
-| Ocorrências na auditoria de e-mails | 14 |
+|---|---|
+| 🪪 CNPJs | 47 registros com dígitos verificadores inválidos |
+| 📧 E-mails | 14 ocorrências registradas na auditoria |
+| 🔁 E-mails compartilhados | 4 clientes utilizando um mesmo endereço |
+| 🔤 Caracteres não ASCII | 10 endereços de e-mail |
+| 📍 Endereços | Auditoria abrangendo os 47 clientes |
+| 🗺️ CEPs | Registros ausentes, inválidos, não encontrados e possíveis divergências |
 
-Os dados originais foram preservados. As transformações e inconsistências identificadas estão registradas em arquivos de auditoria.
+> **🔐 Integridade dos dados:** a base original foi preservada. As inconsistências foram registradas sem substituição automática por informações não confirmadas.
 
-## Validações e limitações
+---
 
-A validação matemática identificou 47 CNPJs com dígitos verificadores inválidos, embora todos estejam no formato estabelecido.
+## 📂 Arquivos de saída
 
-A auditoria de e-mails identificou quatro clientes compartilhando um endereço e dez endereços contendo caracteres não ASCII.
+Os resultados do processamento são armazenados em `dados/tratados/`.
 
-As consultas de CEP permitiram identificar diferenças de nomenclatura, possíveis conflitos de localização e registros sem confirmação.
+| Arquivo | Finalidade |
+|---|---|
+| 📄 `clientes_tratados.csv` | Base resultante do tratamento |
+| 📝 `auditoria_tratamento.csv` | Registro das transformações realizadas |
+| 📧 `auditoria_emails.csv` | Registro de inconsistências nos e-mails |
+| 📍 `auditoria_enderecos.csv` | Comparação dos endereços cadastrados com as consultas |
+| 🗺️ `validacao_ceps.csv` | Resultados das validações de CEP |
 
-**As verificações não representam confirmação cadastral em bases oficiais.** Informações não confirmadas foram preservadas, sem substituição por dados presumidos.
+---
 
-## Arquivos de saída
+## 📚 Documentação técnica
 
-Os resultados do processamento estão organizados em `dados/tratados/`, incluindo:
+| Documento | Conteúdo |
+|---|---|
+| 🔍 [Diagnóstico inicial](documentacao/diagnostico_inicial.md) | Análise inicial da base de dados |
+| 🏘️ [Tratamento de bairros](documentacao/tratamento_bairros.md) | Padronização dos bairros |
+| 📱 [Tratamento de telefones](documentacao/tratamento_telefones.md) | Padronização dos telefones |
+| 📅 [Tratamento de datas](documentacao/tratamento_datas.md) | Padronização das datas |
+| 🪪 [Tratamento de CNPJs](documentacao/tratamento_cnpjs.md) | Formatação dos CNPJs |
+| 📧 [Validação de e-mails](documentacao/validacao_emails.md) | Análise das inconsistências |
+| 📍 [Validação de CEPs](documentacao/validacao_ceps.md) | Consultas e verificações de CEP |
+| 🗂️ [Validação de campos cadastrais](documentacao/validacao_campos_cadastrais.md) | Conferência dos demais campos |
+| 🧪 [Testes e validação final](documentacao/testes_validacao_final.md) | Registro dos testes e verificações |
 
-- `clientes_tratados.csv`
-- `auditoria_tratamento.csv`
-- `auditoria_emails.csv`
-- `auditoria_enderecos.csv`
-- `validacao_ceps.csv`
+---
 
-## Documentação técnica
+## 🌐 API REST e integração
 
-A pasta `documentacao/` reúne os registros de diagnóstico, tratamento e validação, incluindo:
+O projeto contempla o desenvolvimento de uma **API REST utilizando Django REST Framework**, com persistência de dados em PostgreSQL.
 
-- `tratamento_bairros.md`
-- `tratamento_telefones.md`
-- `tratamento_datas.md`
-- `tratamento_cnpjs.md`
-- `validacao_emails.md`
-- `validacao_ceps.md`
-- `validacao_campos_cadastrais.md`
+A aplicação tem como finalidade disponibilizar e gerenciar informações cadastrais de clientes e vendedores.
 
-## API e integração
+### 🔄 Etapas de integração
 
-O projeto prevê a disponibilização dos dados por meio de uma API REST em Django, com persistência em PostgreSQL.
+- [x] Desenvolvimento das rotinas de tratamento e auditoria.
+- [x] Geração dos arquivos CSV tratados.
+- [x] Desenvolvimento inicial da API Django.
+- [ ] Integração dos dados tratados com PostgreSQL.
+- [ ] Integração completa entre as rotinas de processamento e a API.
+- [ ] Execução e validação dos testes de integração.
 
-O desenvolvimento dos componentes da aplicação ocorre em paralelo ao tratamento de dados. A integração, os testes e a validação conjunta ainda fazem parte das próximas etapas.
+---
 
-## Próximas etapas
+## ▶️ Execução das rotinas de tratamento
 
-- Integrar os componentes de tratamento de dados e Django.
-- Configurar e validar a persistência em PostgreSQL.
-- Implementar ou concluir os endpoints necessários.
-- Executar testes de integração.
-- Consolidar a documentação.
-- Preparar a apresentação final.
+Com o ambiente virtual Python ativado, execute os scripts a partir da raiz do projeto.
 
-## Equipe
+**1. Tratamento dos dados**
 
-**Neidiman Raposo Lima e Sarah Vilanova**
+```bash
+python scripts/tratamento_dados.py
+```
 
-Projeto desenvolvido no programa Bolsa Futuro Digital, do Instituto Federal de Brasília (IFB).
+**2. Validação dos CNPJs**
+
+```bash
+python scripts/validar_cnpjs.py
+```
+
+**3. Comparação dos endereços**
+
+```bash
+python scripts/comparar_enderecos.py
+```
+
+As dependências estão relacionadas no arquivo `requirements.txt`.
+
+---
+
+## 🚀 Próximas etapas
+
+- [ ] Integrar os componentes de tratamento de dados e Django.
+- [ ] Configurar e validar a persistência dos dados tratados em PostgreSQL.
+- [ ] Revisar e concluir os endpoints necessários.
+- [ ] Executar testes de integração.
+- [ ] Consolidar a documentação técnica.
+- [ ] Preparar a apresentação final.
+
+---
+
+## 👩‍💻 Equipe
+
+| Integrante | Área de atuação |
+|---|---|
+| **Neidiman Raposo Lima** | Tratamento, padronização, validação e auditoria de dados |
+| **Sarah Vilanova** | Desenvolvimento da API Django REST Framework |
+
+---
+
+## 🎓 Instituição
+
+**Instituto Federal de Brasília — IFB**
+
+**Programa Bolsa Futuro Digital**
+
+📌 **Projeto Integrador 02 — Primora**
+
+---
+
+<div align="center">
+
+**🌷 Primora | Organização, qualidade e confiabilidade dos dados**
+
+</div>
