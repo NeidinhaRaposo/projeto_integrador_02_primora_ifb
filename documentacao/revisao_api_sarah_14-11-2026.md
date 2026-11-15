@@ -1,0 +1,190 @@
+# 🔎 Revisão técnica da API — 14/11/2026
+
+## 1. Identificação
+
+- **Projeto:** Primora — Projeto Integrador IFB
+- **Responsável pela revisão:** Neidiman Raposo Lima
+- **Branch analisada:** `desenvolvimento_sarah`
+- **Branch utilizada para documentação:** `desenvolvimento_neidiman`
+- **Data:** 14/11/2026
+- **Objetivo:** verificar a implementação da API Django REST Framework desenvolvida por Sarah, identificar problemas e validar seu funcionamento com PostgreSQL.
+
+## 2. Arquivos analisados
+
+- `vendas/models.py`
+- `vendas/serializers.py`
+- `vendas/views.py`
+- `vendas/tests.py`
+- `vendas/migrations/0001_initial.py`
+- `vendas/migrations/0002_alter_vendedor_options.py`
+- `config/urls.py`
+- `config/settings.py`
+- `requirements.txt`
+- `.env.example`
+
+A revisão foi realizada sem modificar os arquivos da branch de Sarah.
+
+## 3. Preparação do ambiente
+
+Foi configurado um ambiente local para executar a API e verificar sua integração com o banco de dados.
+
+**Tecnologias utilizadas:**
+- Python 3.12.3
+- Django 6.1.3
+- Django REST Framework
+- PostgreSQL 16
+- Ambiente virtual Python (`.venv`)
+
+**Procedimentos realizados:**
+1. Instalação das dependências declaradas em `requirements.txt`.
+2. Instalação e inicialização do PostgreSQL.
+3. Criação de banco e usuário locais para testes.
+4. Configuração local das variáveis de ambiente.
+5. Aplicação das migrações existentes.
+6. Inicialização do servidor de desenvolvimento Django.
+
+Nenhuma credencial ou chave secreta foi registrada nesta documentação.
+
+## 4. Verificações do Django e PostgreSQL
+
+### 4.1 Migrações
+
+Comando utilizado:
+
+`python manage.py showmigrations vendas`
+
+Foram identificadas as migrações:
+- `0001_initial`
+- `0002_alter_vendedor_options`
+
+Inicialmente, ambas estavam pendentes no banco recém-criado.
+
+Comando utilizado:
+
+`python manage.py migrate`
+
+**Resultado:** todas as migrações foram aplicadas com sucesso, incluindo as migrações da aplicação `vendas`.
+
+### 4.2 Verificação do projeto
+
+Comando utilizado:
+
+`python manage.py check`
+
+**Resultado:**
+
+`System check identified no issues (0 silenced).`
+
+### 4.3 Inicialização do servidor
+
+Comando utilizado:
+
+`python manage.py runserver`
+
+**Resultado:** servidor Django iniciado com sucesso em `127.0.0.1:8000`.
+
+A rota raiz (`/`) retornou HTTP 404 porque não existe uma página inicial configurada. Isso não foi considerado defeito da API.
+
+## 5. Testes funcionais executados
+
+| Verificação | Resultado | Situação |
+|---|---|---|
+| `GET /api/clientes/` com banco vazio | HTTP 200, lista `[]` | Aprovado |
+| `GET /api/vendedores/` com banco vazio | HTTP 200, lista `[]` | Aprovado |
+| POST de vendedor sem autenticação | HTTP 401 Unauthorized | Aprovado |
+| POST de vendedor com token válido | HTTP 201 Created | Aprovado |
+| Criação de cliente diretamente pelo Django ORM | Registro criado no PostgreSQL | Aprovado |
+| `GET /api/clientes/` com registro cadastrado | HTTP 200, cliente retornado | Aprovado |
+| `GET /api/clientes/1/` | HTTP 200, cliente específico retornado | Aprovado |
+| Atualização de cliente por PUT | HTTP 200, nome atualizado | Aprovado |
+| Exclusão de cliente pela interface da API | Operação concluída; usuário relatou HTTP 204 | Aprovado conforme relato |
+| Tentativa de excluir vendedor com cliente vinculado | HTTP 409 Conflict, conforme confirmação da revisão | Aprovado conforme relato |
+| Filtro `?id_cliente=TESTE002` | Cliente correspondente encontrado | Aprovado |
+| Filtro `?bairro_normalizado=Centro` com banco vazio | HTTP 200, lista `[]` | Consulta aceita; filtragem efetiva não comprovada |
+| `GET /api/schema/` | HTTP 200 | Aprovado |
+| `GET /api/docs/` | ReDoc exibido | Rota funciona, mas ferramenta incorreta |
+| `GET /api/redoc/` | HTTP 404 | Pendente de correção |
+| Login em `/admin/` | Autenticação administrativa realizada | Aprovado |
+| Criação de token de autenticação | Token criado e localizado no banco | Aprovado |
+
+### 5.1 Validação de dados
+
+Uma tentativa inicial de cadastrar vendedor com o campo `nome` retornou HTTP 400, informando que `nome_vendedor` era obrigatório.
+
+Após utilizar o nome correto do campo, o cadastro retornou HTTP 201.
+
+**Conclusão:** a rejeição inicial foi causada por dados de teste incorretos, não por defeito identificado no código.
+
+### 5.2 Dados fictícios
+
+Foram utilizados registros fictícios, incluindo:
+- Vendedor Teste;
+- Cliente Teste Primora;
+- Cliente Teste Atualizado;
+- Cliente Protegido.
+
+Esses registros foram utilizados exclusivamente no banco PostgreSQL local para validar as operações.
+
+## 6. Pendências confirmadas para Sarah
+
+### 6.1 Corrigir as rotas da documentação OpenAPI
+
+**Arquivo:** `config/urls.py`
+
+**Problema identificado:**
+- `/api/docs/` apresenta ReDoc, embora deva apresentar Swagger UI.
+- `/api/redoc/` não está configurado e retorna HTTP 404.
+- `/api/schema/` funciona corretamente.
+
+**Correção necessária:**
+1. Importar `SpectacularSwaggerView` de `drf_spectacular.views`.
+2. Manter `SpectacularRedocView` para a documentação ReDoc.
+3. Configurar `/api/docs/` com `SpectacularSwaggerView.as_view(url_name='schema')`.
+4. Configurar `/api/redoc/` com `SpectacularRedocView.as_view(url_name='schema')`.
+5. Manter `/api/schema/` com `SpectacularAPIView`.
+6. Reiniciar o servidor e verificar as três páginas.
+
+**Resultado esperado:**
+
+| Endereço | Ferramenta |
+|---|---|
+| `/api/schema/` | Esquema OpenAPI |
+| `/api/docs/` | Swagger UI |
+| `/api/redoc/` | ReDoc |
+
+### 6.2 Implementar testes automatizados
+
+**Arquivo:** `vendas/tests.py`
+
+**Problema identificado:** o arquivo contém apenas a estrutura inicial padrão, sem testes automatizados implementados.
+
+**Correção necessária:**
+1. Criar testes para listagem e consulta individual de clientes e vendedores.
+2. Testar criação de registros válidos.
+3. Testar rejeição de dados obrigatórios ausentes.
+4. Testar autenticação e bloqueio de escrita sem credenciais.
+5. Testar atualização e exclusão de registros.
+6. Testar os filtros disponíveis com dados cadastrados.
+7. Testar a proteção contra exclusão de vendedores vinculados a clientes.
+8. Executar `python manage.py test` e corrigir eventuais falhas.
+
+## 7. Pontos que exigem confirmação adicional
+
+- Verificar todos os filtros com registros representativos, incluindo bairro, vendedor e CNPJ.
+- Verificar se os campos definidos nos modelos contemplam integralmente os requisitos do projeto.
+- Confirmar se existe exigência de cadastrar clientes e vendedores no Django Admin. Os modelos não apareceram no painel administrativo durante a revisão.
+- Realizar testes automatizados de regressão após as correções.
+
+Esses pontos não foram classificados como defeitos confirmados.
+
+## 8. Conclusão
+
+A revisão constatou que a API executa corretamente as principais operações funcionais testadas, incluindo integração com PostgreSQL, autenticação, consultas, criação e atualização de registros.
+
+Foram identificadas duas pendências confirmadas:
+1. Ajuste das rotas de documentação Swagger UI e ReDoc.
+2. Implementação de testes automatizados.
+
+A revisão foi realizada sem alterar o código desenvolvido por Sarah. As correções identificadas deverão ser implementadas pela própria desenvolvedora.
+
+**Registro técnico:** Neidiman Raposo Lima — 14/11/2026.
