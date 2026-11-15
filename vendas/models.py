@@ -19,23 +19,25 @@ class Vendedor(models.Model):
 
 # Tabela de clientes da distribuidora
 class Cliente(models.Model):
-    # Chave primária: número gerado automaticamente pelo banco
+
+    # Chave primária (número gerado automaticamente pelo banco); obrigatório
     id = models.AutoField(primary_key=True)
-    # Código original do cliente (ex.: CLI0001): obrigatório e não pode se repetir
+    # Código original do cliente (ex.: CLI0001); obrigatório e único
     id_cliente = models.CharField(max_length=20, unique=True)
-    # Nome da empresa: obrigatório
+    # Nome da empresa obrigatório
     razao_social = models.CharField(max_length=200)
-    # CNPJ só com números (14 dígitos): obrigatório; não valida dígitos verificadores
-    cnpj_normalizado = models.CharField(max_length=14)
-    # Campos opcionais (null=True aceita vazio no banco; blank=True aceita vazio no formulário)
+    # CNPJ com máscara (ex.: 84.959.310/3413-16 = 18 caracteres); obrigatório e não valida dígitos verificadores
+    cnpj_normalizado = models.CharField(max_length=18)
+    # Campos opcionais:
     telefone_normalizado = models.CharField(max_length=20, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
     bairro_normalizado = models.CharField(max_length=100, null=True, blank=True)
-    cep_normalizado = models.CharField(max_length=8, null=True, blank=True)
-    # Data de cadastro: obrigatória
+    # CEP com máscara (ex.: 71926-750 = 9 caracteres)
+    cep_normalizado = models.CharField(max_length=9, null=True, blank=True)
+    # Data de cadastro obrigatório
     data_cadastro_normalizado = models.DateField()
-    # Ligação com o vendedor responsável: obrigatória.
-    # PROTECT impede apagar um vendedor que ainda tem clientes.
+    # Ligação com o vendedor responsável obrigatória
+    # PROTECT impede apagar um vendedor que ainda tem clientes
     # related_name permite acessar os clientes a partir do vendedor (vendedor.clientes)
     vendedor = models.ForeignKey(
         Vendedor, on_delete=models.PROTECT, related_name='clientes'

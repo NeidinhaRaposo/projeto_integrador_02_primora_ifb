@@ -60,14 +60,20 @@ class ClienteViewSet(viewsets.ModelViewSet):
         summary='Listar os clientes de um bairro',
         parameters=[OpenApiParameter(
             'nome', str, OpenApiParameter.PATH,
-            description='Nome do bairro, exatamente como está no banco de dados (diferencia maiúsculas de minúsculas e acentos)',
+            description='Nome do bairro ou parte dele, sem diferenciar maiúsculas de minúsculas',
         )],
         responses=ClienteSerializer(many=True),
     )
-    @action(filter_backends=[], detail=False, methods=['get'], url_path=r'bairro/(?P<nome>[^/]+)')
+    @action(
+        filter_backends=[],
+        detail=False,
+        methods=['get'],
+        url_path=r'bairro/(?P<nome>[^/]+)'
+        )
     def por_bairro(self, request, nome=None):
-        # iexact: compara sem diferenciar maiúsculas de minúsculas
-        clientes = Cliente.objects.filter(bairro_normalizado__iexact=nome).order_by('id')
+        # unaccent: ignora acentos (extensão do PostgreSQL)
+        # icontains: busca clientes cujo bairro CONTÉM o texto, sem diferenciar maiúsculas
+        clientes = Cliente.objects.filter(bairro_normalizado__unaccent__icontains=nome).order_by('id')
         serializer = self.get_serializer(clientes, many=True)
         return Response(serializer.data)
 
@@ -80,7 +86,12 @@ class ClienteViewSet(viewsets.ModelViewSet):
         )],
         responses=ClienteSerializer(many=True),
     )
-    @action(filter_backends=[],detail=False, methods=['get'], url_path=r'vendedor/(?P<vendedor_id>[0-9]+)')
+    @action(
+        filter_backends=[],
+        detail=False,
+        methods=['get'],
+        url_path=r'vendedor/(?P<vendedor_id>[0-9]+)'
+    )
     def por_vendedor(self, request, vendedor_id=None):
         # Devolve 404 se o vendedor não existir
         vendedor = get_object_or_404(Vendedor, pk=vendedor_id)

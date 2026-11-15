@@ -43,11 +43,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework', # Django REST Framework (API)
-    'rest_framework.authtoken', # login por token
-    'django_filters', # filtros pela URL
-    'drf_spectacular', # documentação da API (Redoc)
-    'vendas', # app com os models, views e serializers
+    'rest_framework',               # Django REST Framework (API)
+    'rest_framework.authtoken',     # login por token
+    'django_filters',               # filtros pela URL
+    'drf_spectacular',              # documentação da API (Redoc)
+    'django.contrib.postgres',      # recursos do PostgreSQL, como a busca sem acentos
+    'vendas',                       # app com os models, views e serializers
 ]
 
 MIDDLEWARE = [
