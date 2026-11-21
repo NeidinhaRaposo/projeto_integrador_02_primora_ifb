@@ -24,10 +24,12 @@ O **Projeto Integrador Primora** tem como objetivo desenvolver uma solução par
 
 A solução contempla duas frentes de desenvolvimento:
 
-- 🐍 **Tratamento de dados:** processamento, padronização e auditoria com Python e Pandas.
-- 🌐 **API REST:** desenvolvimento de uma aplicação Django REST Framework, com persistência em PostgreSQL.
+- 🐍 **Tratamento de dados:** processamento, padronização, validação, auditoria e integração com PostgreSQL utilizando Python e Pandas.
+- 🌐 **API REST:** desenvolvimento de uma aplicação utilizando Django REST Framework, com persistência em PostgreSQL.
 
-As duas frentes estão sendo desenvolvidas em paralelo, com integração prevista para a etapa final.
+As duas frentes são desenvolvidas em paralelo, com integração geral prevista para a etapa final.
+
+A implementação do processo ETL, incluindo a carga dos dados tratados no PostgreSQL, foi concluída e documentada.
 
 ---
 
@@ -37,10 +39,11 @@ As duas frentes estão sendo desenvolvidas em paralelo, com integração previst
 |---|---|
 | 🐍 **Python** | Desenvolvimento das rotinas de processamento e validação |
 | 🐼 **Pandas** | Leitura, análise e tratamento dos dados |
-| 🐘 **PostgreSQL** | Persistência dos dados na aplicação |
+| 🐘 **PostgreSQL** | Armazenamento dos dados tratados e persistência da aplicação |
 | 🌐 **Django** | Desenvolvimento da aplicação web |
 | 🔗 **Django REST Framework** | Construção da API REST |
 | 📍 **ViaCEP** | Consulta e conferência de endereços |
+| 🧪 **unittest** | Execução dos testes automatizados |
 | 🔧 **Git e GitHub** | Controle de versões e colaboração |
 
 ---
@@ -66,16 +69,25 @@ A estrutura da etapa de tratamento de dados está organizada da seguinte forma:
 │   ├── tratamento_dados.py
 │   ├── validar_cnpjs.py
 │   ├── consulta_cep.py
-│   └── comparar_enderecos.py
+│   ├── comparar_enderecos.py
+│   └── integracao_postgresql.py
+│
+├── 📂 testes
+│   ├── test_bairros.py
+│   ├── test_telefones.py
+│   ├── test_datas.py
+│   ├── test_cnpjs.py
+│   └── test_ceps.py
 │
 ├── 📂 documentacao
-│   └── Documentos técnicos de análise e validação
+│   └── Documentos técnicos de análise, tratamento,
+│       validação, modelagem, integração e testes
 │
 ├── README.md
 └── requirements.txt
 ```
 
-> **📌 Observação:** os componentes da aplicação Django estão sendo desenvolvidos em branch específica. A estrutura acima representa a etapa de tratamento de dados.
+> **📌 Observação:** os componentes da aplicação Django estão sendo desenvolvidos em branch específica. A estrutura acima representa a etapa de tratamento de dados disponível na branch `desenvolvimento_neidiman`.
 
 ---
 
@@ -139,6 +151,47 @@ Os resultados do processamento são armazenados em `dados/tratados/`.
 
 ---
 
+## 🐘 Integração com PostgreSQL
+
+A integração dos dados tratados com o PostgreSQL foi implementada e validada.
+
+### ✅ Resultados
+
+- **47 clientes** inseridos na carga inicial.
+- Execuções posteriores sem novas inserções duplicadas.
+- Modelagem do banco documentada.
+- Procedimentos de integração registrados na documentação técnica.
+- Preservação dos dados tratados para utilização pelos demais componentes do projeto.
+
+A integração do ETL com PostgreSQL está concluída. A integração geral com a aplicação Django permanece como etapa da equipe.
+
+---
+
+## 🧪 Testes automatizados
+
+Foram implementados **26 testes automatizados**, organizados em arquivos separados por funcionalidade.
+
+| Funcionalidade | Quantidade |
+|---|---:|
+| 🏘️ Bairros | 4 |
+| 📱 Telefones | 5 |
+| 📅 Datas | 7 |
+| 🪪 CNPJs | 5 |
+| 📍 CEPs | 5 |
+| **Total** | **26** |
+
+**Resultado:** todos os testes executados foram aprovados.
+
+Os testes de CEP utilizam respostas simuladas da API ViaCEP, permitindo validar as funcionalidades sem realizar requisições externas durante os testes.
+
+### ▶️ Executar os testes
+
+```bash
+python -m unittest discover -s testes -p "test_*.py" -v
+```
+
+---
+
 ## 📚 Documentação técnica
 
 | Documento | Conteúdo |
@@ -152,6 +205,10 @@ Os resultados do processamento são armazenados em `dados/tratados/`.
 | 📍 [Validação de CEPs](documentacao/validacao_ceps.md) | Consultas e verificações de CEP |
 | 🗂️ [Validação de campos cadastrais](documentacao/validacao_campos_cadastrais.md) | Conferência dos demais campos |
 | 🧪 [Testes e validação final](documentacao/testes_validacao_final.md) | Registro dos testes e verificações |
+| 🧪 [Testes automatizados](documentacao/testes_automatizados.md) | Documentação dos 26 testes automatizados |
+| 🐘 [Integração PostgreSQL](documentacao/integracao_postgresql.md) | Implementação e validação da integração |
+| 🗃️ [Modelagem do banco](documentacao/modelagem_banco.md) | Estrutura e decisões de modelagem |
+| 📊 [Relatório técnico do ETL](documentacao/relatorio_tecnico_etl.md) | Consolidação do desenvolvimento e das decisões técnicas |
 
 ---
 
@@ -165,10 +222,14 @@ A aplicação tem como finalidade disponibilizar e gerenciar informações cadas
 
 - [x] Desenvolvimento das rotinas de tratamento e auditoria.
 - [x] Geração dos arquivos CSV tratados.
+- [x] Integração dos dados tratados com PostgreSQL.
+- [x] Implementação dos testes automatizados do ETL.
+- [x] Documentação técnica do ETL.
 - [x] Desenvolvimento inicial da API Django.
-- [ ] Integração dos dados tratados com PostgreSQL.
 - [ ] Integração completa entre as rotinas de processamento e a API.
-- [ ] Execução e validação dos testes de integração.
+- [ ] Execução e validação dos testes de integração entre os componentes.
+
+> **📌 Observação:** os testes automatizados do ETL estão concluídos. Os testes de integração entre o ETL e a API Django constituem uma etapa diferente.
 
 ---
 
@@ -188,24 +249,52 @@ python scripts/tratamento_dados.py
 python scripts/validar_cnpjs.py
 ```
 
-**3. Comparação dos endereços**
+**3. Consulta de CEPs**
+
+```bash
+python scripts/consulta_cep.py
+```
+
+**4. Comparação dos endereços**
 
 ```bash
 python scripts/comparar_enderecos.py
 ```
 
+**5. Testes automatizados**
+
+```bash
+python -m unittest discover -s testes -p "test_*.py" -v
+```
+
 As dependências estão relacionadas no arquivo `requirements.txt`.
+
+A configuração e a execução da integração com PostgreSQL estão descritas na documentação específica.
 
 ---
 
-## 🚀 Próximas etapas
+## 🚀 Situação do desenvolvimento
 
-- [ ] Integrar os componentes de tratamento de dados e Django.
-- [ ] Configurar e validar a persistência dos dados tratados em PostgreSQL.
-- [ ] Revisar e concluir os endpoints necessários.
-- [ ] Executar testes de integração.
-- [ ] Consolidar a documentação técnica.
-- [ ] Preparar a apresentação final.
+### ✅ Etapa de tratamento de dados — Neidiman
+
+- [x] Análise inicial da base cadastral.
+- [x] Tratamento e padronização dos dados.
+- [x] Validação de CEPs, CNPJs e demais campos cadastrais.
+- [x] Geração dos arquivos de auditoria.
+- [x] Integração dos dados tratados com PostgreSQL.
+- [x] Modelagem do banco de dados.
+- [x] Implementação e execução de 26 testes automatizados.
+- [x] Documentação técnica do ETL.
+- [x] Relatório técnico do processo ETL.
+
+### 🌐 Etapa de API e integração geral — Equipe
+
+- [x] Desenvolvimento inicial da API Django.
+- [ ] Conclusão e validação dos endpoints necessários.
+- [ ] Integração completa entre o ETL e a API.
+- [ ] Testes de integração entre os componentes.
+- [ ] Consolidação final da aplicação.
+- [ ] Preparação da apresentação final.
 
 ---
 
@@ -213,7 +302,7 @@ As dependências estão relacionadas no arquivo `requirements.txt`.
 
 | Integrante | Área de atuação |
 |---|---|
-| **Neidiman Raposo Lima** | Tratamento, padronização, validação e auditoria de dados |
+| **Neidiman Raposo Lima** | Tratamento, padronização, validação, auditoria de dados e integração ETL/PostgreSQL |
 | **Sarah Vilanova** | Desenvolvimento da API Django REST Framework |
 
 ---
