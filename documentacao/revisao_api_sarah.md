@@ -188,3 +188,57 @@ Foram identificadas duas pendências confirmadas:
 A revisão foi realizada sem alterar o código desenvolvido por Sarah. As correções identificadas deverão ser implementadas pela própria desenvolvedora.
 
 **Registro técnico:** Neidiman Raposo Lima — 14/11/2026.
+
+## Revisão complementar da API — 21/11/2026
+
+### Alterações examinadas
+
+Foram analisadas as atualizações recentes da branch `desenvolvimento_sarah`:
+
+- Implementação da documentação Swagger.
+- Inclusão de testes automatizados da API em `vendas/tests.py`.
+- Criação do modelo `Auditoria` em `vendas/models.py`.
+- Registro do modelo `Auditoria` no Django Admin.
+- Remoção do registro duplicado de Token no Admin.
+
+### Verificação do modelo Auditoria
+
+O modelo apresenta os campos `id`, `id_cliente`, `campo_alterado`, `valor_original`, `valor_tratado` e `motivo_alteracao`.
+
+A estrutura foi conferida, mas ainda não foi validada a importação dos registros de auditoria produzidos pelo ETL.
+
+### Pendência identificada
+
+A pasta `vendas/migrations` contém migrações até `0004_ativar_unaccent.py`.
+
+Foi executado:
+
+`python manage.py makemigrations --check --dry-run`
+
+O Django identificou a migração pendente `0005_auditoria.py`, responsável pela criação do modelo `Auditoria`.
+
+A pendência foi encaminhada à responsável pela API.
+
+### Ambiente de desenvolvimento
+
+Após a atualização do Linux para uma versão com Python 3.14, o ambiente virtual anterior apresentou incompatibilidades.
+
+Foi instalado o pacote `python3.14-venv`, recriado o ambiente virtual e reinstaladas com sucesso as dependências de `requirements.txt`.
+
+O ambiente anterior foi preservado em `.venv_antigo`.
+
+### Observações
+
+- A execução dos testes automatizados da API ainda não foi validada nesta revisão.
+- A verificação de migrações apresentou também falha de autenticação do usuário `primora_user` no PostgreSQL.
+- Nenhuma migração foi criada ou aplicada.
+- Nenhum arquivo do código da Sarah foi alterado.
+- Os testes funcionais realizados na revisão anterior não foram repetidos.
+
+### Conclusão
+
+A revisão complementar permitiu verificar as novas implementações da API e identificar a ausência da migração do modelo `Auditoria`, pendência encaminhada à responsável pelo desenvolvimento.
+
+A análise foi realizada sem modificar o código da branch `desenvolvimento_sarah` e sem repetir os testes funcionais da revisão anterior.
+
+**Registro técnico:** Neidiman Raposo Lima – 21/11/2026.
