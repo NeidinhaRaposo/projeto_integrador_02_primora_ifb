@@ -46,3 +46,21 @@ class Cliente(models.Model):
     # Texto usado para representar o cliente em listas e no admin
     def __str__(self):
         return self.razao_social
+
+class Auditoria(models.Model):
+    # Registro de cada alteração feita pelo ETL nos dados de um cliente
+    # (valor original -> valor tratado -> motivo). Aparece só no Admin, não na API
+    id = models.AutoField(primary_key=True)  # chave primária automática
+    # Código do cliente (ex.: CLI0001) sem chave estrangeira para o histórico continuar existindo mesmo se o cliente for apagado
+    id_cliente = models.CharField(max_length=20, db_index=True)
+    # Nome do campo que foi alterado (ex.: bairro, cnpj, telefone)
+    campo_alterado = models.CharField(max_length=100)
+    # Valor antes e depois do tratamento (pode ser vazio ou com texto longo)
+    valor_original = models.TextField(null=True, blank=True)
+    valor_tratado = models.TextField(null=True, blank=True)
+    # Critério ou fonte da decisão (ex.: "CEP consultado na API", "remoção de acento")
+    motivo_alteracao = models.TextField()
+
+    def __str__(self):
+        # Texto mostrado na lista do Admin
+        return f'{self.id_cliente} - {self.campo_alterado}'

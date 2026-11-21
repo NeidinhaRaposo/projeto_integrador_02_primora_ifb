@@ -1,9 +1,7 @@
 # Importa o painel administrativo do Django
 from django.contrib import admin
-# Importa o model de Token (usado no login da API) para vê-lo no admin
-from rest_framework.authtoken.models import Token
 # Importa os models criados em models.py
-from .models import Vendedor, Cliente
+from .models import Vendedor, Cliente, Auditoria
 
 # Registra Vendedor no admin e define como ele aparece
 @admin.register(Vendedor)
@@ -23,5 +21,12 @@ class ClienteAdmin(admin.ModelAdmin):
     # Filtros disponíveis na lateral
     list_filter = ['bairro_normalizado', 'vendedor']
 
-# Registra a tabela de tokens no admin
-admin.site.register(Token)
+# Registra Auditoria no admin e define como ela aparece
+@admin.register(Auditoria)
+class AuditoriaAdmin(admin.ModelAdmin):
+    # Colunas exibidas na listagem
+    list_display = ['id', 'id_cliente', 'campo_alterado', 'valor_original', 'valor_tratado']
+    # Campos usados na caixa de busca
+    search_fields = ['id_cliente', 'campo_alterado', 'motivo_alteracao']
+    # Filtro disponível na lateral, por tipo de alteração
+    list_filter = ['campo_alterado']
