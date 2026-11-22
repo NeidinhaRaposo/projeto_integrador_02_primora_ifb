@@ -7,7 +7,11 @@
 
 Documentar o Modelo Entidade-Relacionamento (MER) e o Diagrama Entidade-Relacionamento (DER) do Projeto Integrador Primora, conforme solicitado pelo professor.
 
-A modelagem apresentada considera as duas entidades de negócio identificadas no banco PostgreSQL: `vendas_vendedor` e `vendas_cliente`.
+A modelagem inicial, elaborada em 20/11/2026, considerou as entidades de negócio `vendas_vendedor` e `vendas_cliente`.
+
+Na revisão de 22/11/2026, foi incorporada à documentação a tabela `vendas_auditoria`, implementada por Sarah Vilanova para armazenar os registros de auditoria do ETL.
+
+A tabela de auditoria integra a estrutura do banco, mas não possui relacionamento por chave estrangeira com as tabelas de clientes e vendedores.
 
 As tabelas internas do Django, relacionadas à autenticação, às permissões, às sessões e à administração, não fazem parte do modelo de negócio apresentado.
 
@@ -44,6 +48,23 @@ Representa os clientes cadastrados no sistema.
 **Identificador:** `id`.
 
 **Regra de unicidade adicional:** `id_cliente` não pode ser repetido.
+
+### Entidade: Auditoria
+
+Representa os registros de auditoria das transformações realizadas pelo ETL.
+
+| Atributo | Descrição |
+|---|---|
+| `id` | Identificador único do registro de auditoria. |
+| `id_cliente` | Código do cliente relacionado ao tratamento, armazenado como texto. |
+| `campo_alterado` | Campo que passou pelo tratamento. |
+| `valor_original` | Valor antes do tratamento. |
+| `valor_tratado` | Valor após o tratamento. |
+| `motivo_alteracao` | Critério utilizado para justificar a alteração. |
+
+**Identificador:** `id`.
+
+**Observação:** a entidade Auditoria não possui chave estrangeira para Cliente ou Vendedor. O campo `id_cliente` permite identificar o cliente associado ao registro, mas não estabelece um relacionamento formal no banco de dados.
 
 ### Relacionamento: Vendedor atende Cliente
 
@@ -86,6 +107,15 @@ erDiagram
         date data_cadastro_normalizado
         int vendedor_id FK
     }
+
+    VENDAS_AUDITORIA {
+        int id PK
+        varchar id_cliente
+        varchar campo_alterado
+        text valor_original
+        text valor_tratado
+        text motivo_alteracao
+    }
 ```
 
 ### 3.1. Chaves e relacionamento
@@ -94,6 +124,8 @@ erDiagram
 - **PK de `vendas_cliente`:** `id`.
 - **Restrição UNIQUE de `vendas_cliente`:** `id_cliente`.
 - **FK de `vendas_cliente`:** `vendedor_id`, que referencia `vendas_vendedor(id_vendedor)`.
+- **PK de `vendas_auditoria`:** `id`.
+- **Campo de identificação do cliente na auditoria:** `id_cliente`, armazenado como texto, sem restrição de chave estrangeira.
 
 ### 3.2. Campos obrigatórios
 
@@ -102,6 +134,12 @@ Na tabela `vendas_vendedor`, os campos `id_vendedor` e `nome_vendedor` são obri
 Na tabela `vendas_cliente`, são obrigatórios `id`, `id_cliente`, `razao_social`, `cnpj_normalizado`, `data_cadastro_normalizado` e `vendedor_id`.
 
 Os demais campos permitem valores nulos.
+
+Na tabela `vendas_auditoria`, o campo `id` é a chave primária, gerada automaticamente pelo banco.
+
+Os demais campos são utilizados para identificar o cliente, registrar a transformação realizada pelo ETL e documentar o motivo da alteração.
+
+A obrigatoriedade desses campos deverá ser considerada conforme as restrições definidas no modelo Django.
 
 ## 4. Verificação da estrutura
 
@@ -148,3 +186,32 @@ As consultas foram concluídas normalmente. A correção do aviso ficou pendente
 MER e DER elaborados e visualizados com sucesso no repositório pessoal.
 
 A modelagem representa as duas tabelas de negócio identificadas no banco consultado. Caso a estrutura do projeto final seja alterada, os modelos deverão ser revisados.
+
+---
+
+## 7. Atualização da modelagem — 22/11/2026
+
+### Objetivo
+
+Atualizar a documentação do MER e do DER para incluir a tabela `vendas_auditoria`, identificada na implementação da API desenvolvida por Sarah Vilanova.
+
+### Atividades realizadas
+
+1. Atualização da descrição da modelagem para contemplar a tabela de auditoria.
+2. Inclusão da entidade Auditoria no MER, com seus atributos e respectivas descrições.
+3. Atualização do DER em Mermaid para representar as três tabelas da aplicação.
+4. Documentação da chave primária da tabela `vendas_auditoria`.
+5. Esclarecimento de que o campo `id_cliente` da auditoria é armazenado como texto e não constitui chave estrangeira.
+6. Complementação da seção de campos obrigatórios, preservando as informações anteriormente verificadas.
+
+### Resultado
+
+A documentação passou a contemplar as tabelas `vendas_vendedor`, `vendas_cliente` e `vendas_auditoria`.
+
+Foi preservado o relacionamento de cardinalidade 1:N entre Vendedor e Cliente.
+
+A tabela Auditoria foi representada separadamente, sem relacionamentos por chave estrangeira inexistentes no banco.
+
+As informações referentes à modelagem realizada em 20/11/2026 foram preservadas como registro histórico.
+
+**Registro técnico:** Neidiman Raposo Lima — 22/11/2026.
