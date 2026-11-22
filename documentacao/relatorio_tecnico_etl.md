@@ -101,3 +101,34 @@ O processo ETL foi desenvolvido e validado, contemplando extração, tratamento,
 Os resultados demonstram o funcionamento das rotinas implementadas, com preservação dos dados originais e documentação das decisões técnicas.
 
 A integração com os demais componentes do Projeto Primora será considerada na etapa de integração geral do sistema.
+
+---
+
+## 10. Atualização da integração — 22/11/2026
+
+### Objetivo
+
+Registrar os resultados da verificação da integração entre a API Django REST Framework, desenvolvida por Sarah Vilanova, e o banco de dados PostgreSQL utilizado pelo Projeto Primora.
+
+### Atividades verificadas
+
+1. Confirmação do funcionamento da conexão entre a API Django e o PostgreSQL.
+2. Consulta ao endpoint `/api/clientes/`, com resposta HTTP 200 OK.
+3. Consulta ao endpoint `/api/vendedores/`, com resposta HTTP 200 OK.
+4. Verificação da tabela `vendas_cliente`, que apresentou 48 registros.
+5. Identificação dos 47 clientes provenientes do processo ETL e de um registro adicional de teste, identificado como `TESTE002`.
+
+### Resultado
+
+A integração entre a API Django e o PostgreSQL foi verificada com sucesso em 22/11/2026.
+
+Os resultados são consistentes com os 47 clientes tratados pelo ETL e um cliente adicional de teste.
+
+A conferência individual de todos os 47 clientes não foi realizada nesta sessão.
+
+Os 26 testes automatizados do ETL permanecem documentados separadamente dos 40 testes automatizados da API.
+
+Esta atualização complementa o relatório técnico de 21/11/2026, preservando os resultados e as decisões técnicas originalmente registrados.
+
+**Registro técnico:** Neidiman Raposo Lima — 22/11/2026.
+
