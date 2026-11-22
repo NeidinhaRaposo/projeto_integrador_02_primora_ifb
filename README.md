@@ -212,6 +212,7 @@ python -m unittest discover -s testes -p "test_*.py" -v
 | 🗃️ [Modelagem do banco](documentacao/modelagem_banco.md) | Estrutura e decisões de modelagem |
 | 📊 [Relatório técnico do ETL](documentacao/relatorio_tecnico_etl.md) | Consolidação do desenvolvimento e das decisões técnicas |
 | 🌐 [Revisão técnica da API](documentacao/revisao_api_sarah.md) | Validação das migrações, endpoints, documentação interativa e 40 testes automatizados da API Django |
+| 🌐 [Documentação da API — Distribuidora Vetor](documentacao/README_api.md) | Instalação, configuração, endpoints, autenticação e testes da API Django REST Framework |
 
 ---
 
