@@ -27,7 +27,7 @@ A solução contempla duas frentes de desenvolvimento:
 - 🐍 **Tratamento de dados:** processamento, padronização, validação, auditoria e integração com PostgreSQL utilizando Python e Pandas.
 - 🌐 **API REST:** desenvolvimento de uma aplicação utilizando Django REST Framework, com persistência em PostgreSQL.
 
-As duas frentes são desenvolvidas em paralelo, com integração geral prevista para a etapa final.
+As duas frentes de desenvolvimento foram integradas ao PostgreSQL. Em 22/11/2026, foram confirmados o funcionamento dos endpoints de clientes e vendedores (HTTP 200 OK) e a aprovação dos 40 testes automatizados da API Django. A conferência final dos requisitos e da integração completa permanece em andamento.
 
 A implementação do processo ETL, incluindo a carga dos dados tratados no PostgreSQL, foi concluída e documentada.
 
@@ -50,7 +50,7 @@ A implementação do processo ETL, incluindo a carga dos dados tratados no Postg
 
 ## 📁 Estrutura do projeto
 
-A estrutura da etapa de tratamento de dados está organizada da seguinte forma:
+A estrutura apresentada a seguir destaca os arquivos e diretórios utilizados no processo ETL. A aplicação Django integra o projeto e possui documentação técnica específica.
 
 ```text
 📦 projeto_integrador_02_primora_ifb
@@ -87,7 +87,7 @@ A estrutura da etapa de tratamento de dados está organizada da seguinte forma:
 └── requirements.txt
 ```
 
-> **📌 Observação:** os componentes da aplicação Django estão sendo desenvolvidos em branch específica. A estrutura acima representa a etapa de tratamento de dados disponível na branch `desenvolvimento_neidiman`.
+> **📌 Observação:** a estrutura acima destaca os componentes do ETL na branch `desenvolvimento_neidiman`. A API Django foi desenvolvida por Sarah Vilanova na branch `desenvolvimento_sarah`, e sua integração com PostgreSQL foi validada em 22/11/2026. A consolidação final das duas frentes permanece em andamento.
 
 ---
 
@@ -163,7 +163,9 @@ A integração dos dados tratados com o PostgreSQL foi implementada e validada.
 - Procedimentos de integração registrados na documentação técnica.
 - Preservação dos dados tratados para utilização pelos demais componentes do projeto.
 
-A integração do ETL com PostgreSQL está concluída. A integração geral com a aplicação Django permanece como etapa da equipe.
+A integração do ETL com PostgreSQL está concluída. Em 22/11/2026, também foi validada a comunicação da API Django com o banco de dados, incluindo consultas aos endpoints de clientes e vendedores com retorno HTTP 200 OK.
+
+Na verificação realizada, a tabela `vendas_cliente` continha 48 registros, quantidade compatível com os 47 clientes da carga inicial do ETL e o registro adicional de teste `TESTE002`. A conferência individual dos 47 registros originais ainda não foi realizada.
 
 ---
 
@@ -209,6 +211,7 @@ python -m unittest discover -s testes -p "test_*.py" -v
 | 🐘 [Integração PostgreSQL](documentacao/integracao_postgresql.md) | Implementação e validação da integração |
 | 🗃️ [Modelagem do banco](documentacao/modelagem_banco.md) | Estrutura e decisões de modelagem |
 | 📊 [Relatório técnico do ETL](documentacao/relatorio_tecnico_etl.md) | Consolidação do desenvolvimento e das decisões técnicas |
+| 🌐 [Revisão técnica da API](documentacao/revisao_api_sarah.md) | Validação das migrações, endpoints, documentação interativa e 40 testes automatizados da API Django |
 
 ---
 
@@ -226,10 +229,12 @@ A aplicação tem como finalidade disponibilizar e gerenciar informações cadas
 - [x] Implementação dos testes automatizados do ETL.
 - [x] Documentação técnica do ETL.
 - [x] Desenvolvimento inicial da API Django.
-- [ ] Integração completa entre as rotinas de processamento e a API.
-- [ ] Execução e validação dos testes de integração entre os componentes.
+- [x] Integração entre a API Django e o PostgreSQL verificada em 22/11/2026.
+- [x] Consultas aos endpoints de clientes e vendedores validadas com HTTP 200 OK.
+- [x] Execução e aprovação dos 40 testes automatizados da API.
+- [ ] Conferência final da integração e dos requisitos do projeto.
 
-> **📌 Observação:** os testes automatizados do ETL estão concluídos. Os testes de integração entre o ETL e a API Django constituem uma etapa diferente.
+> **📌 Observação:** os 26 testes automatizados do ETL e os 40 testes automatizados da API Django foram executados e aprovados separadamente. A conferência final da integração entre os componentes permanece pendente.
 
 ---
 
@@ -290,9 +295,10 @@ A configuração e a execução da integração com PostgreSQL estão descritas 
 ### 🌐 Etapa de API e integração geral — Equipe
 
 - [x] Desenvolvimento inicial da API Django.
-- [ ] Conclusão e validação dos endpoints necessários.
-- [ ] Integração completa entre o ETL e a API.
-- [ ] Testes de integração entre os componentes.
+- [x] Validação dos endpoints de clientes e vendedores (HTTP 200 OK).
+- [x] Execução e aprovação dos 40 testes automatizados da API Django.
+- [x] Verificação da integração da API com PostgreSQL.
+- [ ] Conferência final da integração entre ETL e API.
 - [ ] Consolidação final da aplicação.
 - [ ] Preparação da apresentação final.
 
@@ -314,6 +320,20 @@ A configuração e a execução da integração com PostgreSQL estão descritas 
 **Programa Bolsa Futuro Digital**
 
 📌 **Projeto Integrador 02 — Primora**
+
+## 📅 Atualização técnica — 22/11/2026
+
+Nesta etapa, foram realizadas as seguintes verificações:
+
+- ✅ Migrações da aplicação Django aplicadas com sucesso.
+- ✅ Endpoints de clientes e vendedores respondendo com HTTP 200 OK.
+- ✅ Documentação interativa disponível em Swagger, ReDoc e OpenAPI.
+- ✅ 40 testes automatizados da API aprovados.
+- ✅ Integração da API com PostgreSQL verificada.
+- ✅ Modelagem MER/DER e relatório técnico do ETL atualizados.
+- 🔄 Conferência final dos requisitos e consolidação do projeto em andamento.
+
+**Registro técnico:** Neidiman Raposo Lima — 22/11/2026
 
 ---
 
