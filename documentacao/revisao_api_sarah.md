@@ -242,3 +242,96 @@ A revisão complementar permitiu verificar as novas implementações da API e id
 A análise foi realizada sem modificar o código da branch `desenvolvimento_sarah` e sem repetir os testes funcionais da revisão anterior.
 
 **Registro técnico:** Neidiman Raposo Lima – 21/11/2026.
+
+---
+
+### Retificação da revisão de 21/11/2026 — registrada em 22/11/2026
+
+Na revisão complementar de 21/11/2026, foi registrada a suposta ausência da migração `0005_auditoria.py`.
+
+Após nova conferência realizada em 22/11/2026, confirmou-se que a migração já havia sido criada e enviada por Sarah Vilanova.
+
+A conclusão anterior foi causada pela utilização de uma cópia local desatualizada da branch `desenvolvimento_sarah`, e não por uma falha ou omissão da desenvolvedora.
+
+A migração `0005_auditoria.py` foi identificada e aplicada com sucesso em 22/11/2026.
+
+**Conclusão:** a pendência atribuída à desenvolvedora na revisão anterior foi considerada improcedente e está formalmente retificada neste registro.
+
+**Registro técnico:** Neidiman Raposo Lima — 22/11/2026.
+
+---
+
+## Revisão técnica final da API — 22/11/2026
+
+### 1. Migrações do Django
+
+Foram identificadas e aplicadas com sucesso as seguintes migrações:
+
+- `0003_alter_cliente_cep_normalizado_and_more`
+- `0004_ativar_unaccent`
+- `0005_auditoria`
+
+A migração `0005_auditoria.py` já estava presente no trabalho desenvolvido por Sarah Vilanova.
+
+### 2. Testes automatizados
+
+**Comando executado:**
+
+`python manage.py test vendas`
+
+**Resultados:**
+
+- Testes encontrados: 40
+- Testes executados: 40
+- Testes aprovados: 40
+- Falhas: 0
+- Erros: 0
+- Tempo de execução: 51,032 segundos
+- Resultado final: `OK`
+
+Os testes utilizaram um banco temporário criado pelo Django, removido automaticamente após a execução.
+
+### 3. Documentação da API
+
+| Recurso | Endereço | Resultado |
+|---|---|---|
+| Swagger UI | `/api/docs/` | Funcionando |
+| ReDoc | `/api/redoc/` | Funcionando |
+| Schema OpenAPI | `/api/schema/` | Funcionando — OpenAPI 3.0.3 |
+
+A documentação apresenta operações de autenticação, consultas e CRUD de clientes e vendedores.
+
+### 4. Verificação dos endpoints
+
+| Endpoint | Resultado |
+|---|---|
+| `/api/clientes/` | HTTP 200 OK |
+| `/api/vendedores/` | HTTP 200 OK |
+
+A consulta de clientes retornou registros em formato JSON, incluindo o cliente de teste `TESTE002` — Cliente Protegido.
+
+A consulta de vendedores retornou registros em formato JSON, incluindo o ID 1 — Vendedor Teste.
+
+### 5. Integração com PostgreSQL
+
+Foi realizada uma consulta à tabela `vendas_cliente`.
+
+**Resultado:** 48 registros.
+
+A quantidade é consistente com os 47 clientes tratados pelo ETL de Neidiman e um cliente adicional utilizado nos testes.
+
+A API conseguiu consultar os registros armazenados no PostgreSQL.
+
+A conferência individual dos 47 clientes não foi realizada nesta sessão.
+
+### 6. Conclusão
+
+As verificações realizadas em 22/11/2026 confirmaram o funcionamento das migrações, dos 40 testes automatizados, da documentação OpenAPI, dos endpoints consultados e da integração com PostgreSQL.
+
+As pendências anteriormente registradas sobre Swagger, ReDoc, testes automatizados e migração da auditoria foram solucionadas ou esclarecidas.
+
+A revisão não identificou falhas nas funcionalidades verificadas.
+
+A conclusão desta revisão não substitui a conferência final dos demais requisitos do Projeto Integrador Primora.
+
+**Registro técnico:** Neidiman Raposo Lima — 22/11/2026.
