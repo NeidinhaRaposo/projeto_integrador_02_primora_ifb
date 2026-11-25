@@ -59,3 +59,51 @@ print(f"Clientes analisados: {len(dados)}")
 print(f"CNPJs matematicamente válidos: {cnpjs_validos.sum()}")
 print(f"CNPJs matematicamente inválidos: {(~cnpjs_validos).sum()}")
 print(f"CNPJs fora do formato: {(~formato_correto).sum()}")
+
+#Identifica CNPJs duplicados
+cnpjs_duplicados = dados["cnpj"].duplicated(keep=False)
+
+print(f"CNPJs duplicados: {cnpjs_duplicados.sum()}")
+
+#Registra individualmente as inconsistências dos CNPJs
+registros_auditoria = []
+
+for indice in dados.index:
+    inconsistencias = []
+
+    if not cnpjs_validos.loc[indice]:
+        inconsistencias.append("CNPJ matematicamente inválido")
+
+    if not formato_correto.loc[indice]:
+        inconsistencias.append("CNPJ fora do formato")
+
+    if cnpjs_duplicados.loc[indice]:
+        inconsistencias.append("CNPJ duplicado")
+
+    for inconsistencia in inconsistencias:
+        registros_auditoria.append({
+            "id_cliente": dados.loc[indice, "id_cliente"],
+            "cnpj": dados.loc[indice, "cnpj"],
+            "tipo_inconsistencia": inconsistencia
+        })
+
+#Cria o DataFrame de auditoria
+auditoria_cnpjs = pd.DataFrame(
+    registros_auditoria,
+    columns=["id_cliente", "cnpj", "tipo_inconsistencia"]
+)
+
+#Exporta a auditoria
+caminho_auditoria = (
+    pasta_projeto / "dados" / "tratados" / "auditoria_cnpjs.csv"
+)
+
+auditoria_cnpjs.to_csv(
+    caminho_auditoria,
+    sep=";",
+    index=False,
+    encoding="utf-8-sig"
+)
+
+print(f"Inconsistências registradas: {len(auditoria_cnpjs)}")
+print(f"Auditoria gerada: {caminho_auditoria}")

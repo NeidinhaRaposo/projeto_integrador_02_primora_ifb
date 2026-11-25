@@ -1,100 +1,96 @@
 # Modelagem do Banco de Dados — Primora
 
-**Data:** 20/11/2026  
-**Banco de dados:** PostgreSQL — `primora_db`
+**Data inicial:** 20/11/2026  
+**Última atualização:** 24/11/2026  
+**Banco:** PostgreSQL — `primora_db`
 
 ## 1. Objetivo
 
-Documentar o Modelo Entidade-Relacionamento (MER) e o Diagrama Entidade-Relacionamento (DER) do Projeto Integrador Primora, conforme solicitado pelo professor.
+Documentar o MER e o DER do Projeto Integrador Primora. A modelagem inicial contemplava Vendedor e Cliente; em 22/11 foi incorporada Auditoria, implementada por Sarah Vilanova. Em 24/11 foram acrescentadas ClienteOriginal e Inconsistencia, além do campo de data de registro da Auditoria.
 
-A modelagem inicial, elaborada em 20/11/2026, considerou as entidades de negócio `vendas_vendedor` e `vendas_cliente`.
-
-Na revisão de 22/11/2026, foi incorporada à documentação a tabela `vendas_auditoria`, implementada por Sarah Vilanova para armazenar os registros de auditoria do ETL.
-
-A tabela de auditoria integra a estrutura do banco, mas não possui relacionamento por chave estrangeira com as tabelas de clientes e vendedores.
-
-As tabelas internas do Django, relacionadas à autenticação, às permissões, às sessões e à administração, não fazem parte do modelo de negócio apresentado.
+As tabelas internas do Django não integram este modelo de negócio.
 
 ## 2. MER — Modelo Entidade-Relacionamento
 
-### Entidade: Vendedor
-
-Representa os vendedores responsáveis pelo atendimento aos clientes.
+### Vendedor
 
 | Atributo | Descrição |
 |---|---|
-| `id_vendedor` | Identificador único do vendedor. |
-| `nome_vendedor` | Nome do vendedor. |
+| `id_vendedor` | Identificador primário do vendedor |
+| `nome_vendedor` | Nome do vendedor |
 
-**Identificador:** `id_vendedor`.
-
-### Entidade: Cliente
-
-Representa os clientes cadastrados no sistema.
+### Cliente
 
 | Atributo | Descrição |
 |---|---|
-| `id` | Identificador interno do registro. |
-| `id_cliente` | Código único do cliente. |
-| `razao_social` | Razão social do cliente. |
-| `cnpj_normalizado` | CNPJ sem pontuação. |
-| `telefone_normalizado` | Telefone tratado. |
-| `email` | Endereço eletrônico. |
-| `bairro_normalizado` | Bairro padronizado. |
-| `cep_normalizado` | CEP sem pontuação. |
-| `data_cadastro_normalizado` | Data de cadastro. |
-| `vendedor_id` | Referência ao vendedor responsável. |
+| `id` | Identificador primário interno |
+| `id_cliente` | Código único do cliente |
+| `razao_social` | Razão social |
+| `cnpj_normalizado` | CNPJ normalizado |
+| `telefone_normalizado` | Telefone tratado |
+| `email` | Endereço eletrônico |
+| `bairro_normalizado` | Bairro padronizado |
+| `cep_normalizado` | CEP normalizado |
+| `data_cadastro_normalizado` | Data de cadastro |
+| `vendedor_id` | Referência ao vendedor responsável |
 
-**Identificador:** `id`.
-
-**Regra de unicidade adicional:** `id_cliente` não pode ser repetido.
-
-### Entidade: Auditoria
-
-Representa os registros de auditoria das transformações realizadas pelo ETL.
+### Auditoria
 
 | Atributo | Descrição |
 |---|---|
-| `id` | Identificador único do registro de auditoria. |
-| `id_cliente` | Código do cliente relacionado ao tratamento, armazenado como texto. |
-| `campo_alterado` | Campo que passou pelo tratamento. |
-| `valor_original` | Valor antes do tratamento. |
-| `valor_tratado` | Valor após o tratamento. |
-| `motivo_alteracao` | Critério utilizado para justificar a alteração. |
+| `id` | Identificador primário |
+| `id_cliente` | Código textual do cliente |
+| `campo_alterado` | Campo transformado |
+| `valor_original` | Valor anterior |
+| `valor_tratado` | Valor posterior |
+| `motivo_alteracao` | Justificativa da transformação |
+| `data_registro` | Data e hora de inserção no banco; pode ser nula |
 
-**Identificador:** `id`.
+### ClienteOriginal
 
-**Observação:** a entidade Auditoria não possui chave estrangeira para Cliente ou Vendedor. O campo `id_cliente` permite identificar o cliente associado ao registro, mas não estabelece um relacionamento formal no banco de dados.
+| Atributo | Descrição |
+|---|---|
+| `id` | Identificador primário automático |
+| `id_cliente` | Código único do cliente original |
+| `dados_originais` | Registro cadastral original em JSON |
+| `data_importacao` | Data e hora da importação |
 
-### Relacionamento: Vendedor atende Cliente
+### Inconsistencia
 
-Um vendedor pode estar associado a vários clientes.
+| Atributo | Descrição |
+|---|---|
+| `id` | Identificador primário automático |
+| `id_cliente` | Código textual do cliente |
+| `campo` | Campo analisado |
+| `valor_original` | Valor de origem |
+| `valor_tratado` | Valor tratado ou referência para comparação, quando disponível |
+| `tipo_inconsistencia` | Descrição da ocorrência |
+| `data_registro` | Data e hora de inserção no banco |
 
-Cada cliente deve estar associado a exatamente um vendedor.
+### Relacionamento e cardinalidade
 
-**Cardinalidade:** Vendedor (1) → (N) Cliente.
+Um vendedor pode atender zero ou vários clientes. Cada cliente deve estar associado a exatamente um vendedor. A exclusão de vendedores vinculados a clientes é protegida pelo modelo Django (`PROTECT`).
 
-### Representação visual do MER
+Auditoria, ClienteOriginal e Inconsistencia utilizam o código textual `id_cliente` para identificação lógica, sem chave estrangeira. Essa separação permite preservar registros históricos independentemente do cadastro tratado.
 
 ```mermaid
 flowchart LR
-V["VENDEDOR"] ---|"1"| R{"ATENDE"}
-R ---|"N"| C["CLIENTE"]
+    V["VENDEDOR"] ---|"1"| R{"ATENDE"}
+    R ---|"0..N"| C["CLIENTE"]
+    A["AUDITORIA"]
+    O["CLIENTE ORIGINAL"]
+    I["INCONSISTÊNCIA"]
 ```
 
 ## 3. DER — Diagrama Entidade-Relacionamento
 
-O DER representa as tabelas físicas do PostgreSQL, seus atributos e as respectivas chaves.
-
 ```mermaid
 erDiagram
     VENDAS_VENDEDOR ||--o{ VENDAS_CLIENTE : atende
-
     VENDAS_VENDEDOR {
         int id_vendedor PK
         varchar nome_vendedor
     }
-
     VENDAS_CLIENTE {
         int id PK
         varchar id_cliente UK
@@ -107,7 +103,6 @@ erDiagram
         date data_cadastro_normalizado
         int vendedor_id FK
     }
-
     VENDAS_AUDITORIA {
         int id PK
         varchar id_cliente
@@ -115,103 +110,107 @@ erDiagram
         text valor_original
         text valor_tratado
         text motivo_alteracao
+        timestamptz data_registro
+    }
+    VENDAS_CLIENTEORIGINAL {
+        integer id PK
+        varchar id_cliente UK
+        jsonb dados_originais
+        timestamptz data_importacao
+    }
+    VENDAS_INCONSISTENCIA {
+        integer id PK
+        varchar id_cliente
+        varchar campo
+        text valor_original
+        text valor_tratado
+        text tipo_inconsistencia
+        timestamptz data_registro
     }
 ```
 
-### 3.1. Chaves e relacionamento
+Os identificadores automáticos das duas novas tabelas são representados genericamente como inteiros; o tamanho físico depende da configuração de `DEFAULT_AUTO_FIELD` do Django.
 
-- **PK de `vendas_vendedor`:** `id_vendedor`.
-- **PK de `vendas_cliente`:** `id`.
-- **Restrição UNIQUE de `vendas_cliente`:** `id_cliente`.
-- **FK de `vendas_cliente`:** `vendedor_id`, que referencia `vendas_vendedor(id_vendedor)`.
-- **PK de `vendas_auditoria`:** `id`.
-- **Campo de identificação do cliente na auditoria:** `id_cliente`, armazenado como texto, sem restrição de chave estrangeira.
+### 3.1. Chaves e restrições
 
-### 3.2. Campos obrigatórios
+| Tabela | PK | UNIQUE adicional | FK |
+|---|---|---|---|
+| `vendas_vendedor` | `id_vendedor` | — | — |
+| `vendas_cliente` | `id` | `id_cliente` | `vendedor_id` → `vendas_vendedor.id_vendedor` |
+| `vendas_auditoria` | `id` | — | — |
+| `vendas_clienteoriginal` | `id` | `id_cliente` | — |
+| `vendas_inconsistencia` | `id` | — | — |
 
-Na tabela `vendas_vendedor`, os campos `id_vendedor` e `nome_vendedor` são obrigatórios.
+Os campos `id_cliente` de Auditoria e Inconsistencia possuem índice, mas não restrição de unicidade, pois um cliente pode ter várias ocorrências.
 
-Na tabela `vendas_cliente`, são obrigatórios `id`, `id_cliente`, `razao_social`, `cnpj_normalizado`, `data_cadastro_normalizado` e `vendedor_id`.
+### 3.2. Campos obrigatórios e opcionais
 
-Os demais campos permitem valores nulos.
+- Vendedor: identificador e nome obrigatórios.
+- Cliente: identificador, código, razão social, CNPJ, data de cadastro e vendedor obrigatórios. Telefone, e-mail, bairro e CEP admitem valores nulos.
+- Auditoria: identificador, código, campo e motivo obrigatórios; valores original e tratado e data de registro admitem nulos.
+- ClienteOriginal: identificador, código, JSON e data de importação obrigatórios.
+- Inconsistencia: identificador, código, campo, tipo e data de registro obrigatórios; valores original e tratado admitem nulos.
 
-Na tabela `vendas_auditoria`, o campo `id` é a chave primária, gerada automaticamente pelo banco.
+## 4. Verificação da estrutura e integração
 
-Os demais campos são utilizados para identificar o cliente, registrar a transformação realizada pelo ETL e documentar o motivo da alteração.
-
-A obrigatoriedade desses campos deverá ser considerada conforme as restrições definidas no modelo Django.
-
-## 4. Verificação da estrutura
-
-As estruturas foram consultadas diretamente no PostgreSQL em 20/11/2026, utilizando os comandos:
+Em 20/11/2026 foram consultadas diretamente as estruturas de Vendedor e Cliente:
 
 ```bash
 sudo -u postgres psql -P pager=off -d primora_db -c "\d vendas_cliente"
 sudo -u postgres psql -P pager=off -d primora_db -c "\d vendas_vendedor"
 ```
 
-As consultas confirmaram as chaves primárias, a restrição de unicidade e o relacionamento entre as duas tabelas.
+Em 24/11/2026 foi aplicada a migração `0006_clienteoriginal_inconsistencia_and_more` e executada a integração pelo ORM Django:
 
-Durante a consulta, o PostgreSQL apresentou um aviso de incompatibilidade entre a versão de *collation* registrada no banco (2.39) e a disponibilizada pelo sistema operacional (2.43).
+```bash
+python manage.py migrate
+python scripts/integracao_postgresql.py
+```
 
-O aviso não impediu as consultas. Sua correção não foi realizada nesta etapa, para evitar alterações desnecessárias no banco durante a elaboração dos modelos.
+| Tabela | Registros |
+|---|---:|
+| `vendas_vendedor` | 5 |
+| `vendas_cliente` | 47 |
+| `vendas_clienteoriginal` | 47 |
+| `vendas_auditoria` | 91 |
+| `vendas_inconsistencia` | 106 |
+| **Total** | **296** |
+
+As 106 ocorrências compreendem 47 CNPJs com dígitos verificadores inválidos, 14 ocorrências de e-mail, 1 bairro ausente e 44 ocorrências de endereço. Divergências de endereço não representam necessariamente erros confirmados. A referência retornada pela consulta de CEP não constitui correção automática do cadastro.
+
+O aviso de incompatibilidade de collation (2.39 e 2.43) permanece no ambiente local, sem impedir a integração ou os testes. Sua manutenção não foi realizada nesta etapa.
 
 ## 5. Situação da modelagem
 
-O MER e o DER foram elaborados com base na estrutura das duas tabelas de negócio existentes no banco consultado.
-
-A documentação deverá ser conferida novamente caso sejam acrescentadas novas entidades ou alterados os relacionamentos antes da entrega final.
+O modelo contempla as cinco tabelas da aplicação e preserva a base original, a base tratada, as transformações e as inconsistências. A atualização foi baseada nos models Django, na migração aplicada e na execução da integração. A conferência física detalhada das novas tabelas e a visualização dos diagramas atualizados ainda não foram realizadas.
 
 ## 6. Registro da sessão — 20/11/2026
 
-### Atividades realizadas
+1. Consulta das 13 tabelas existentes no banco.
+2. Identificação de Vendedor e Cliente como tabelas de negócio.
+3. Consulta de atributos, tipos, chaves e restrições.
+4. Confirmação do relacionamento 1:N.
+5. Elaboração do MER conceitual e DER em Mermaid.
+6. Visualização dos diagramas no VS Code e correção de ligações duplicadas.
 
-1. Consulta das 13 tabelas existentes no banco `primora_db`.
-2. Identificação das duas tabelas de negócio: `vendas_cliente` e `vendas_vendedor`.
-3. Consulta das estruturas das duas tabelas, incluindo atributos, tipos, chaves e restrições.
-4. Confirmação do relacionamento de cardinalidade 1:N entre vendedores e clientes.
-5. Elaboração do MER conceitual com representação gráfica em Mermaid.
-6. Elaboração do DER com atributos, chaves primárias, chave estrangeira e restrição de unicidade.
-7. Verificação dos dois diagramas na visualização Markdown do VS Code.
-8. Correção da representação gráfica do MER para evitar ligações duplicadas.
-
-### Ocorrência identificada
-
-O PostgreSQL apresentou um aviso de incompatibilidade entre as versões de collation 2.39 e 2.43.
-
-As consultas foram concluídas normalmente. A correção do aviso ficou pendente de avaliação.
-
-### Resultado
-
-MER e DER elaborados e visualizados com sucesso no repositório pessoal.
-
-A modelagem representa as duas tabelas de negócio identificadas no banco consultado. Caso a estrutura do projeto final seja alterada, os modelos deverão ser revisados.
-
----
+O aviso de collation foi identificado e sua correção ficou pendente. MER e DER iniciais elaborados e visualizados no repositório pessoal.
 
 ## 7. Atualização da modelagem — 22/11/2026
 
-### Objetivo
-
-Atualizar a documentação do MER e do DER para incluir a tabela `vendas_auditoria`, identificada na implementação da API desenvolvida por Sarah Vilanova.
-
-### Atividades realizadas
-
-1. Atualização da descrição da modelagem para contemplar a tabela de auditoria.
-2. Inclusão da entidade Auditoria no MER, com seus atributos e respectivas descrições.
-3. Atualização do DER em Mermaid para representar as três tabelas da aplicação.
-4. Documentação da chave primária da tabela `vendas_auditoria`.
-5. Esclarecimento de que o campo `id_cliente` da auditoria é armazenado como texto e não constitui chave estrangeira.
-6. Complementação da seção de campos obrigatórios, preservando as informações anteriormente verificadas.
-
-### Resultado
-
-A documentação passou a contemplar as tabelas `vendas_vendedor`, `vendas_cliente` e `vendas_auditoria`.
-
-Foi preservado o relacionamento de cardinalidade 1:N entre Vendedor e Cliente.
-
-A tabela Auditoria foi representada separadamente, sem relacionamentos por chave estrangeira inexistentes no banco.
-
-As informações referentes à modelagem realizada em 20/11/2026 foram preservadas como registro histórico.
+Inclusão da tabela Auditoria, implementada por Sarah Vilanova, com seus atributos, chave primária e identificação textual do cliente. Preservação do relacionamento Vendedor–Cliente, sem acrescentar chaves estrangeiras inexistentes. A documentação passou a contemplar três tabelas.
 
 **Registro técnico:** Neidiman Raposo Lima — 22/11/2026.
+
+## 8. Atualização da modelagem — 24/11/2026
+
+- Inclusão dos modelos ClienteOriginal e Inconsistencia.
+- Inclusão da data de registro na Auditoria.
+- Aplicação da migração 0006.
+- Atualização da integração PostgreSQL para utilizar o ORM Django.
+- Remoção autorizada do cliente de teste TESTE002 e do vendedor de teste sem clientes vinculados.
+- Integração concluída com os 296 registros indicados na seção 4.
+- Aprovação dos 26 testes existentes do ETL e dos 40 testes existentes da API, totalizando 66.
+- Registro das duas novas entidades no Django Admin; `python manage.py check` sem problemas.
+- Atualização do MER e do DER para cinco entidades.
+
+**Registro técnico:** Neidiman Raposo Lima — 24/11/2026.

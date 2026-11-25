@@ -61,6 +61,31 @@ class Auditoria(models.Model):
     # Critério ou fonte da decisão (ex.: "CEP consultado na API", "remoção de acento")
     motivo_alteracao = models.TextField()
 
+    # Data e hora do registro da transformação
+    data_registro = models.DateTimeField(auto_now_add=True, null=True)
+
     def __str__(self):
         # Texto mostrado na lista do Admin
         return f'{self.id_cliente} - {self.campo_alterado}'
+
+# Armazena os registros originais da distribuidora antes do tratamento
+class ClienteOriginal(models.Model):
+    id_cliente = models.CharField(max_length=20, unique=True)
+    dados_originais = models.JSONField()
+    data_importacao = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.id_cliente
+
+
+# Armazena inconsistências identificadas durante a validação dos dados
+class Inconsistencia(models.Model):
+    id_cliente = models.CharField(max_length=20, db_index=True)
+    campo = models.CharField(max_length=100)
+    valor_original = models.TextField(null=True, blank=True)
+    valor_tratado = models.TextField(null=True, blank=True)
+    tipo_inconsistencia = models.TextField()
+    data_registro = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.id_cliente} - {self.campo}"

@@ -1,175 +1,191 @@
 import os
+import sys
+from pathlib import Path
+
+import django
 import pandas as pd
-import psycopg
 
-# Configurações de conexão com o PostgreSQL
-DB_CONFIG = {
-    "dbname": os.getenv("PRIMORA_DB_NAME", "primora_db"),
-    "user": os.getenv("PRIMORA_DB_USER", "primora_user"),
-    "password": os.getenv("PRIMORA_DB_PASSWORD"),
-    "host": os.getenv("PRIMORA_DB_HOST", "localhost"),
-    "port": os.getenv("PRIMORA_DB_PORT", "5432"),
-}
+# Configuração independente do computador utilizado
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
 
-# Caminho do arquivo CSV tratado
-CAMINHO_CSV = "dados/tratados/clientes_tratados.csv"
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+django.setup()
+
+from django.db import transaction
+from vendas.models import (
+    Vendedor,
+    Cliente,
+    ClienteOriginal,
+    Auditoria,
+    Inconsistencia,
+)
+
+DADOS = BASE_DIR / "dados"
+TRATADOS = DADOS / "tratados"
 
 
-def carregar_clientes():
-    """Carrega os dados tratados dos clientes."""
-
-    df = pd.read_csv(
-        CAMINHO_CSV,
+def ler_csv(caminho):
+    return pd.read_csv(
+        caminho,
         sep=";",
-        dtype=str
+        dtype=str,
+        encoding="utf-8-sig",
+        keep_default_na=False,
     )
 
-    print(f"Clientes carregados: {len(df)}")
 
-    return df
+def importar_originais():
+    dados = ler_csv(
+        DADOS / "02-clientes_distribuidora_vetor.csv"
+    )
 
-def conectar_postgresql():
-    """Estabelece conexão com o banco de dados PostgreSQL."""
-
-    conexao = psycopg.connect(**DB_CONFIG)
-
-    print("Conexão com PostgreSQL estabelecida com sucesso.")
-
-    return conexao
-
-def consultar_vendedores(conexao):
-    """Consulta os vendedores cadastrados no PostgreSQL."""
-
-    with conexao.cursor() as cursor:
-        cursor.execute(
-            "SELECT id_vendedor, nome_vendedor FROM vendas_vendedor"
+    for registro in dados.to_dict("records"):
+        ClienteOriginal.objects.get_or_create(
+            id_cliente=registro["id_cliente"],
+            defaults={"dados_originais": registro},
         )
-        vendedores = cursor.fetchall()
 
-    # Relaciona cada nome de vendedor ao seu identificador no banco.
-    return {
-        nome: identificador
-        for identificador, nome in vendedores
-    }
 
-def cadastrar_vendedores(conexao, df):
-    """Cadastra os vendedores ausentes e retorna seus identificadores."""
+def importar_clientes():
+    dados = ler_csv(TRATADOS / "clientes_tratados.csv")
 
-    # Consulta os vendedores já existentes no banco.
-    vendedores = consultar_vendedores(conexao)
+    for registro in dados.to_dict("records"):
+        vendedor, _ = Vendedor.objects.get_or_create(
+            nome_vendedor=registro["vendedor_responsavel"]
+        )
 
-    # Identifica os nomes únicos presentes no CSV tratado.
-    nomes = df["vendedor_responsavel"].dropna().unique()
+        Cliente.objects.get_or_create(
+            id_cliente=registro["id_cliente"],
+            defaults={
+                "razao_social": registro["razao_social"],
+                "cnpj_normalizado": (
+                    registro["cnpj"]
+                    .replace(".", "")
+                    .replace("/", "")
+                    .replace("-", "")
+                ),
+                "telefone_normalizado": registro["telefone"] or None,
+                "email": registro["email"] or None,
+                "bairro_normalizado": registro["bairro_informado"] or None,
+                "cep_normalizado": registro["cep"].replace("-", "") or None,
+                "data_cadastro_normalizado": pd.to_datetime(
+                    registro["data_cadastro"]
+                ).date(),
+                "vendedor": vendedor,
+            },
+        )
 
-    with conexao.cursor() as cursor:
-        for nome in nomes:
-            if nome not in vendedores:
-                cursor.execute(
-                    """
-                    INSERT INTO vendas_vendedor (nome_vendedor)
-                    VALUES (%s)
-                    RETURNING id_vendedor
-                    """,
-                    (nome,)
-                )
 
-                vendedores[nome] = cursor.fetchone()[0]
+def importar_auditoria():
+    dados = ler_csv(TRATADOS / "auditoria_tratamento.csv")
 
-    return vendedores
+    for registro in dados.to_dict("records"):
+        Auditoria.objects.get_or_create(
+            id_cliente=registro["id_cliente"],
+            campo_alterado=registro["campo_alterado"],
+            valor_original=registro["valor_original"] or None,
+            valor_tratado=registro["valor_tratado"] or None,
+            motivo_alteracao=registro["motivo_alteracao"],
+        )
 
-def preparar_clientes(df, vendedores):
-    """Prepara os campos dos clientes conforme a estrutura do PostgreSQL."""
 
-    clientes = df.copy()
-
-    # Remove a pontuação dos CNPJs, preservando os 14 dígitos.
-    clientes["cnpj_normalizado"] = clientes["cnpj"].str.replace(
-        r"\D", "", regex=True
+def registrar_inconsistencia(
+    id_cliente,
+    campo,
+    valor_original,
+    valor_tratado,
+    tipo,
+):
+    Inconsistencia.objects.get_or_create(
+        id_cliente=id_cliente,
+        campo=campo,
+        valor_original=valor_original or None,
+        valor_tratado=valor_tratado or None,
+        tipo_inconsistencia=tipo,
     )
 
-    # Associa cada cliente ao identificador do vendedor responsável.
-    clientes["vendedor_id"] = clientes["vendedor_responsavel"].map(
-        vendedores
-    )
 
-    # Organiza os campos normalizados utilizados pela API.
-    clientes = clientes.rename(columns={
-        "telefone": "telefone_normalizado",
-        "bairro_informado": "bairro_normalizado",
-        "cep": "cep_normalizado",
-        "data_cadastro": "data_cadastro_normalizado"
-    })
-    # Remove a pontuação dos CEPs, mantendo somente os dígitos.
-    # Valores ausentes permanecem ausentes.
-    clientes["cep_normalizado"] = clientes["cep_normalizado"].str.replace(
-        r"\D", "", regex=True
-    )
+def importar_inconsistencias():
+    dados = ler_csv(TRATADOS / "auditoria_inconsistencias.csv")
 
-    # CEPs incompletos ou inválidos não são corrigidos automaticamente.
-    # A identificação dessas inconsistências permanece nas auditorias.
+    for registro in dados.to_dict("records"):
+        registrar_inconsistencia(
+            registro["id_cliente"],
+            registro["campo"],
+            registro["valor_original"],
+            registro["valor_tratado"],
+            registro["tipo_inconsistencia"],
+        )
 
-    # Converte valores ausentes do Pandas para NULL no PostgreSQL.
-    clientes = clientes.astype(object).where(
-        pd.notna(clientes), None
-    )
+    dados = ler_csv(TRATADOS / "auditoria_cnpjs.csv")
 
-    return clientes
+    for registro in dados.to_dict("records"):
+        registrar_inconsistencia(
+            registro["id_cliente"],
+            "cnpj",
+            registro["cnpj"],
+            None,
+            registro["tipo_inconsistencia"],
+        )
 
-def inserir_clientes(conexao, clientes):
-    """Insere os clientes tratados no PostgreSQL sem duplicar registros."""
+    dados = ler_csv(TRATADOS / "auditoria_emails.csv")
 
-    inseridos = 0
+    for registro in dados.to_dict("records"):
+        registrar_inconsistencia(
+            registro["id_cliente"],
+            "email",
+            registro["email"],
+            None,
+            registro["tipo_inconsistencia"]
+            + " - "
+            + registro["observacao"],
+        )
 
-    with conexao.cursor() as cursor:
-        for _, cliente in clientes.iterrows():
+def importar_auditoria_enderecos():
+    dados = ler_csv(TRATADOS / "auditoria_enderecos.csv")
 
-            # Insere os dados normalizados e preserva registros existentes.
-            cursor.execute(
-                """
-                INSERT INTO vendas_cliente (
-                    id_cliente,
-                    razao_social,
-                    cnpj_normalizado,
-                    telefone_normalizado,
-                    email,
-                    bairro_normalizado,
-                    cep_normalizado,
-                    data_cadastro_normalizado,
-                    vendedor_id
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (id_cliente) DO NOTHING
-                RETURNING id
-                """,
-                (
-                    cliente["id_cliente"],
-                    cliente["razao_social"],
-                    cliente["cnpj_normalizado"],
-                    cliente["telefone_normalizado"],
-                    cliente["email"],
-                    cliente["bairro_normalizado"],
-                    cliente["cep_normalizado"],
-                    cliente["data_cadastro_normalizado"],
-                    int(cliente["vendedor_id"])
-                )
+    for registro in dados.to_dict("records"):
+        if registro["situacao_cep"] != "cep_encontrado":
+            registrar_inconsistencia(
+                registro["id_cliente"],
+                "cep",
+                registro["cep"],
+                None,
+                registro["situacao_cep"]
+                + " - "
+                + registro["motivo_analise"],
             )
 
-            if cursor.fetchone() is not None:
-                inseridos += 1
+        elif registro["analise_bairro"] in (
+            "possivel_conflito_localizacao",
+            "verificar_nomenclatura_ou_detalhamento",
+        ):
+            registrar_inconsistencia(
+                registro["id_cliente"],
+                "bairro",
+                registro["bairro_informado"],
+                registro["bairro"],
+                registro["analise_bairro"]
+                + " - "
+                + registro["motivo_analise"],
+            )
 
-    return inseridos
-
+@transaction.atomic
 def main():
-    """Executa a integração dos clientes tratados com o PostgreSQL."""
-    clientes_csv = carregar_clientes()
+    importar_originais()
+    importar_clientes()
+    importar_auditoria()
+    importar_inconsistencias()
+    importar_auditoria_enderecos()
 
-    with conectar_postgresql() as conexao:
-        vendedores = cadastrar_vendedores(conexao, clientes_csv)
-        clientes = preparar_clientes(clientes_csv, vendedores)
-        inseridos = inserir_clientes(conexao, clientes)
-
-        print(f"Clientes inseridos no PostgreSQL: {inseridos}")
-        print("Integração concluída com sucesso.")
+    print("\n=== INTEGRAÇÃO POSTGRESQL ===")
+    print(f"Vendedores: {Vendedor.objects.count()}")
+    print(f"Clientes originais: {ClienteOriginal.objects.count()}")
+    print(f"Clientes tratados: {Cliente.objects.count()}")
+    print(f"Transformações: {Auditoria.objects.count()}")
+    print(f"Inconsistências: {Inconsistencia.objects.count()}")
+    print("\nIntegração concluída com sucesso!")
 
 
 if __name__ == "__main__":

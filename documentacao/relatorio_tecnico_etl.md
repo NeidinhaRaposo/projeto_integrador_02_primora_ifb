@@ -3,7 +3,8 @@
 **Projeto:** Primora — Projeto Integrador 02  
 **Instituição:** Instituto Federal de Brasília (IFB)  
 **Responsável:** Neidiman Raposo Lima  
-**Data:** 21/11/2026
+**Data:** 21/11/2026  
+**Última atualização:** 24/11/2026
 
 ## 1. Objetivo
 
@@ -21,8 +22,6 @@ Os dados originais foram preservados para permitir a comparação com os resulta
 
 ## 3. Transformação e padronização
 
-O processo de transformação contemplou:
-
 | Operação | Quantidade |
 |---|---:|
 | Bairros padronizados | 33 |
@@ -39,7 +38,7 @@ As transformações foram registradas em arquivos específicos de auditoria, per
 
 A consulta de CEPs foi implementada utilizando a API ViaCEP.
 
-Foram registrados **15 resultados distintos**, sendo:
+Foram registrados **15 resultados distintos**:
 
 - 12 CEPs encontrados;
 - 2 CEPs não encontrados;
@@ -61,13 +60,11 @@ Essa abordagem preserva a rastreabilidade das informações e evita a criação 
 
 Os dados tratados foram integrados ao PostgreSQL.
 
-A carga inicial registrou **47 clientes**, e as execuções posteriores foram utilizadas para verificar o comportamento da integração, sem gerar novas inserções duplicadas.
+A carga inicial registrou **47 clientes**, e as execuções posteriores foram utilizadas para verificar o comportamento da integração anterior, sem gerar novas inserções duplicadas.
 
-A modelagem do banco e os procedimentos de integração foram documentados separadamente.
+A modelagem do banco e os procedimentos de integração foram documentados separadamente. A implementação atualizada está descrita na seção 11.
 
 ## 7. Testes e validação
-
-Foram implementados **26 testes automatizados**, distribuídos entre:
 
 | Funcionalidade | Testes |
 |---|---:|
@@ -84,8 +81,6 @@ Os testes de CEP utilizaram respostas simuladas da API, permitindo verificar os 
 
 ## 8. Decisões técnicas
 
-As principais decisões adotadas foram:
-
 1. Preservar os arquivos originais.
 2. Registrar as transformações para fins de auditoria.
 3. Padronizar a leitura e gravação dos arquivos CSV com ponto e vírgula.
@@ -94,13 +89,13 @@ As principais decisões adotadas foram:
 6. Evitar inserções duplicadas no PostgreSQL.
 7. Organizar os testes automatizados em arquivos separados por funcionalidade.
 
-## 9. Conclusão
+## 9. Conclusão da sessão de 21/11/2026
 
 O processo ETL foi desenvolvido e validado, contemplando extração, tratamento, padronização, auditoria e integração dos dados cadastrais ao PostgreSQL.
 
-Os resultados demonstram o funcionamento das rotinas implementadas, com preservação dos dados originais e documentação das decisões técnicas.
+Os resultados demonstram o funcionamento das rotinas verificadas, com preservação dos dados originais e documentação das decisões técnicas.
 
-A integração com os demais componentes do Projeto Primora será considerada na etapa de integração geral do sistema.
+A integração com os demais componentes do Projeto Primora foi considerada nas sessões posteriores.
 
 ---
 
@@ -132,3 +127,81 @@ Esta atualização complementa o relatório técnico de 21/11/2026, preservando 
 
 **Registro técnico:** Neidiman Raposo Lima — 22/11/2026.
 
+---
+
+## 11. Consolidação técnica — 24/11/2026
+
+### 11.1. Tratamento e validação
+
+Foi revisado o script `scripts/tratamento_dados.py`, com nova execução do ETL. Foram mantidas as 91 transformações auditadas e as 14 ocorrências de e-mail. Foi registrada uma inconsistência adicional: bairro ausente no cliente `CLI0047`.
+
+O script `scripts/validar_cnpjs.py` foi complementado com verificação dos dígitos verificadores, formato e duplicidade, além da exportação da auditoria.
+
+| Verificação de CNPJ | Resultado |
+|---|---:|
+| Analisados | 47 |
+| Matematicamente válidos | 0 |
+| Matematicamente inválidos | 47 |
+| Fora do formato | 0 |
+| Duplicados | 0 |
+
+A validação matemática não equivale à confirmação cadastral perante a Receita Federal. Não foi realizada consulta cadastral externa.
+
+### 11.2. Arquivos de saída
+
+| Arquivo em `dados/tratados/` | Finalidade |
+|---|---|
+| `clientes_tratados.csv` | Dados padronizados |
+| `auditoria_tratamento.csv` | Transformações realizadas |
+| `auditoria_emails.csv` | Ocorrências de e-mail |
+| `auditoria_cnpjs.csv` | Inconsistências de CNPJ |
+| `auditoria_inconsistencias.csv` | Inconsistências adicionais |
+| `auditoria_enderecos.csv` | Análise de endereços |
+| `validacao_ceps.csv` | Resultados das consultas de CEP |
+
+O CSV original permanece preservado em `dados/02-clientes_distribuidora_vetor.csv`.
+
+### 11.3. Integração e modelagem
+
+O script `scripts/integracao_postgresql.py` passou a utilizar o ORM do Django e a configuração compartilhada da aplicação. Foram acrescentados os modelos `ClienteOriginal` e `Inconsistencia` em `vendas/models.py`, bem como o campo `data_registro` em `Auditoria`. A migração `0006_clienteoriginal_inconsistencia_and_more` foi aplicada com sucesso.
+
+A integração utiliza uma transação atômica e `get_or_create`, preservando registros existentes. Esse comportamento não atualiza automaticamente clientes anteriormente cadastrados. Os horários registrados correspondem à inserção no banco, não necessariamente ao momento da transformação original.
+
+O cliente `TESTE002` e o vendedor de teste sem clientes associados foram removidos mediante autorização, para manter a base de demonstração restrita aos dados do projeto.
+
+| Tabela | Registros confirmados |
+|---|---:|
+| `vendas_vendedor` | 5 |
+| `vendas_clienteoriginal` | 47 |
+| `vendas_cliente` | 47 |
+| `vendas_auditoria` | 91 |
+| `vendas_inconsistencia` | 106 |
+| **Total** | **296** |
+
+As 106 ocorrências compreendem 47 de CNPJ, 14 de e-mail, uma de bairro ausente e 44 de endereços. São ocorrências, não clientes distintos. Valores retornados na comparação de endereços não representam necessariamente correções aplicadas ao cadastro.
+
+As duas novas entidades foram registradas no Django Admin. O MER e o DER foram atualizados para representar as cinco tabelas, mantendo a única chave estrangeira de negócio entre Cliente e Vendedor.
+
+### 11.4. Testes executados
+
+| Comando | Resultado |
+|---|---|
+| `python scripts/integracao_postgresql.py` | Integração concluída com sucesso |
+| `python manage.py test` | 40 testes aprovados |
+| `python -m unittest discover -s testes -v` | 26 testes aprovados |
+| `python manage.py check` | Nenhum problema identificado |
+
+**Total: 66 testes automatizados existentes aprovados.** A execução dessas suítes não comprova cobertura integral das novas rotinas, modelos e importações.
+
+### 11.5. Ambiente e documentação
+
+A autenticação do PostgreSQL foi recuperada mediante correção da configuração local em `.env`, sem inclusão de credenciais no repositório. O README principal foi atualizado com instruções de instalação, configuração, migração, importação e execução. Os arquivos `requirements.txt` e `.env.example` foram conferidos.
+
+### 11.6. Limitações e verificações pendentes
+
+- Consulta cadastral externa de CNPJ e testes específicos da validação matemática.
+- Testes específicos das novas regras de tratamento, modelos e importação, incluindo reexecução completa da integração atualizada.
+- Instalação limpa em outro computador e conferência individual dos dados já existentes no banco em relação ao CSV atualizado.
+- Conferência visual dos diagramas atualizados e avaliação do aviso de collation do PostgreSQL, que não impediu as operações.
+
+**Registro técnico:** Neidiman Raposo Lima — 24/11/2026.

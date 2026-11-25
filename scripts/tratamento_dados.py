@@ -6,6 +6,8 @@ from pathlib import Path
 
 #Importa unicodedata para trabalhar com a normalização de acentos
 import unicodedata
+import re
+from datetime import date
 
 #Identifica a pasta principal do projeto a partir da localização deste script
 pasta_projeto = Path(__file__).resolve().parent.parent
@@ -67,10 +69,11 @@ def padronizar_bairro(bairro):
         return bairro
 
     #Converte o valor para minúsculas apenas para consultar o dicionário
-    bairro_comparacao = bairro.lower()
+    bairro_limpo = " ".join(unicodedata.normalize("NFC", bairro).split())
+    bairro_comparacao = bairro_limpo.lower()
 
     #Retorna a grafia padronizada ou preserva o valor original
-    return padronizacao_bairros.get(bairro_comparacao, bairro)
+    return padronizacao_bairros.get(bairro_comparacao, bairro_limpo)
 
 #Aplica a padronização dos bairros somente na cópia dos dados
 dados_tratados["bairro_informado"] = dados_tratados["bairro_informado"].apply(
@@ -93,6 +96,8 @@ for indice in dados_originais.index[bairros_alterados]:
         f" -> {dados_tratados.loc[indice, 'bairro_informado']}"
     )
 
+DDDS_VALIDOS = set("11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99".split())
+
 #Padroniza telefones brasileiros, preservando valores ausentes
 def padronizar_telefone(telefone):
     #Preserva valores ausentes
@@ -100,7 +105,9 @@ def padronizar_telefone(telefone):
         return telefone
 
     #Remove espaços, parênteses, hífens e outros caracteres não numéricos
-    numeros = "".join(caractere for caractere in telefone if caractere.isdigit())
+    if not re.fullmatch(r"[+0-9()\s-]+", telefone):
+        return telefone
+    numeros = re.sub(r"[^0-9]", "", telefone)
 
     #Remove o código do Brasil quando presente
     if len(numeros) in (12, 13) and numeros.startswith("55"):
@@ -112,6 +119,8 @@ def padronizar_telefone(telefone):
 
     #Separa o DDD do número
     ddd = numeros[:2]
+    if ddd not in DDDS_VALIDOS:
+        return telefone
     numero = numeros[2:]
 
     #Formata celulares e telefones fixos
@@ -143,9 +152,17 @@ def padronizar_data(data):
     formatos = [
         "%Y-%m-%d",
         "%d/%m/%Y",
-        "%d-%m-%Y",
-        "%b %d, %Y"
+        "%d-%m-%Y"
     ]
+
+    #Converte meses ingleses sem depender do idioma do sistema
+    meses = dict(zip("jan feb mar apr may jun jul aug sep oct nov dec".split(), range(1, 13)))
+    texto = re.fullmatch(r"([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})", data)
+    if texto and texto[1].lower() in meses:
+        try:
+            return date(int(texto[3]), meses[texto[1].lower()], int(texto[2])).isoformat()
+        except ValueError:
+            return data
 
     #Tenta converter a data utilizando os formatos conhecidos
     for formato in formatos:
@@ -179,7 +196,9 @@ def padronizar_cnpj(cnpj):
         return cnpj
 
     #Mantém apenas os dígitos numéricos
-    numeros = "".join(caractere for caractere in str(cnpj) if caractere.isdigit())
+    if not re.fullmatch(r"[0-9./\s-]+", str(cnpj)):
+        return cnpj
+    numeros = re.sub(r"[^0-9]", "", str(cnpj))
 
     #Preserva valores que não possuem exatamente 14 dígitos
     if len(numeros) != 14:
@@ -269,7 +288,8 @@ for indice in dados_originais.index[cnpjs_alterados]:
     })
 
 #Identifica e-mails compartilhados por mais de um cliente
-emails_duplicados = dados_tratados["email"].duplicated(keep=False)
+emails_comparacao = dados_tratados["email"].fillna("").str.strip()
+emails_duplicados = emails_comparacao.ne("") & emails_comparacao.duplicated(keep=False)
 
 #Identifica e-mails que contêm caracteres não ASCII
 emails_nao_ascii = dados_tratados["email"].fillna("").apply(
@@ -302,7 +322,7 @@ for indice in dados_tratados.index[emails_duplicados | emails_nao_ascii]:
         })
 
 #Converte os registros de auditoria em um DataFrame
-dados_auditoria = pd.DataFrame(registros_auditoria)
+dados_auditoria = pd.DataFrame(registros_auditoria, columns=["id_cliente", "campo_alterado", "valor_original", "valor_tratado", "motivo_alteracao"])
 
 #Exibe a quantidade de alterações registradas na auditoria
 print(f"\nQuantidade de registros de auditoria: {len(dados_auditoria)}")
@@ -366,3 +386,61 @@ print(f"Quantidade de inconsistências de e-mail: {len(dados_auditoria_emails)}"
 
 
 
+
+#Audita inconsistências sem inventar valores substitutos
+registros_inconsistencias = []
+for indice, linha in dados_tratados.iterrows():
+    def registrar(campo, motivo):
+        registros_inconsistencias.append({
+            "id_cliente": linha["id_cliente"],
+            "campo": campo,
+            "valor_original": dados_originais.loc[indice, campo],
+            "valor_tratado": linha[campo],
+            "tipo_inconsistencia": motivo
+        })
+
+    telefone = linha["telefone"]
+    if pd.isna(telefone) or not str(telefone).strip():
+        registrar("telefone", "Telefone ausente")
+    else:
+        formato = re.fullmatch(r"\(([0-9]{2})\) [0-9]{4,5}-[0-9]{4}", telefone)
+        if not formato:
+            registrar("telefone", "Telefone fora do formato ou DDD inválido")
+        elif formato[1] not in DDDS_VALIDOS:
+            registrar("telefone", "DDD inexistente")
+
+    cadastro = linha["data_cadastro"]
+    if pd.isna(cadastro) or not str(cadastro).strip():
+        registrar("data_cadastro", "Data ausente")
+    else:
+        try:
+            data_convertida = date.fromisoformat(cadastro)
+            if data_convertida > date.today():
+                registrar("data_cadastro", "Data de cadastro futura")
+        except (ValueError, TypeError):
+            registrar("data_cadastro", "Data inválida")
+
+    email = linha["email"]
+    if pd.isna(email) or not str(email).strip():
+        registrar("email", "E-mail ausente")
+    elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        registrar("email", "Estrutura de e-mail inconsistente")
+
+    cnpj = linha["cnpj"]
+    if pd.isna(cnpj) or not re.fullmatch(r"[0-9]{2}\.[0-9]{3}\.[0-9]{3}/[0-9]{4}-[0-9]{2}", str(cnpj)):
+        registrar("cnpj", "CNPJ numérico ausente ou fora do formato")
+
+    bairro = linha["bairro_informado"]
+    if pd.isna(bairro) or not str(bairro).strip():
+        registrar("bairro_informado", "Bairro ausente")
+    elif bairro not in padronizacao_bairros.values():
+        registrar("bairro_informado", "Bairro não contemplado no dicionário")
+
+auditoria_inconsistencias = pd.DataFrame(registros_inconsistencias, columns=[
+    "id_cliente", "campo", "valor_original", "valor_tratado", "tipo_inconsistencia"
+])
+auditoria_inconsistencias.to_csv(
+    pasta_projeto / "dados" / "tratados" / "auditoria_inconsistencias.csv",
+    sep=";", index=False, encoding="utf-8-sig"
+)
+print(f"Quantidade de inconsistências adicionais: {len(auditoria_inconsistencias)}")

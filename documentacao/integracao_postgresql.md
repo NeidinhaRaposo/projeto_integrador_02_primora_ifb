@@ -1,9 +1,16 @@
 # 🐘 Integração dos Dados Tratados com PostgreSQL
 
 **Projeto:** Primora — Projeto Integrador II  
+
 **Data:** 16/11/2026  
+
 **Responsável:** Neidiman Raposo Lima  
-**Status:** Em desenvolvimento — integração ainda não executada
+
+**Status:** Integração executada com sucesso em 24/11/2026
+
+**Última atualização:** 24/11/2026
+
+> As seções anteriores à atualização de 24/11 constituem registros históricos. A implementação vigente está descrita na última seção.
 
 ## 🎯 Objetivo
 
@@ -26,11 +33,13 @@ A configuração da conexão utiliza variáveis de ambiente, evitando a inclusã
 ## 🗃️ Estrutura do banco de dados
 
 Banco utilizado: `primora_db`  
+
 Usuário de conexão: `primora_user`
 
 Tabelas envolvidas:
 
 - `vendas_vendedor`: armazena os vendedores.
+
 - `vendas_cliente`: armazena os clientes e sua associação aos vendedores.
 
 A estrutura existente foi consultada para adequar os dados do CSV aos campos esperados pela API Django.
@@ -48,13 +57,21 @@ Arquivo de origem:
 Foram implementadas rotinas para:
 
 1. Carregar o CSV tratado com separador `;`.
+
 2. Consultar os vendedores cadastrados no PostgreSQL.
+
 3. Cadastrar vendedores ainda não existentes.
+
 4. Relacionar os clientes aos identificadores de seus vendedores.
+
 5. Remover a pontuação dos CNPJs, preservando seus 14 dígitos.
+
 6. Remover a pontuação dos CEPs.
+
 7. Adequar os nomes das colunas à estrutura do banco.
+
 8. Converter valores ausentes em `None`, para representação como `NULL` no PostgreSQL.
+
 9. Preparar a inserção de clientes sem duplicar registros existentes.
 
 As inconsistências previamente identificadas nos dados não foram corrigidas artificialmente. Sua identificação permanece registrada nas auditorias do projeto.
@@ -107,11 +124,17 @@ Nenhuma alteração de senha foi realizada nesta sessão.
 ## 📌 Próximas etapas
 
 1. Verificar e corrigir a autenticação do usuário `primora_user`.
+
 2. Testar novamente a conexão com PostgreSQL.
+
 3. Executar a integração completa.
+
 4. Conferir a quantidade de vendedores e clientes inseridos.
+
 5. Verificar a integridade dos relacionamentos entre clientes e vendedores.
+
 6. Revisar e complementar os comentários explicativos do script.
+
 7. Atualizar esta documentação com os resultados da execução.
 
 ## ✅ Conclusão da sessão
@@ -137,9 +160,13 @@ O script `scripts/integracao_postgresql.py` foi executado com sucesso, realizand
 **Resultados obtidos:**
 
 - Clientes carregados do CSV: **47**
+
 - Clientes inseridos na primeira execução: **47**
+
 - Total de clientes no banco: **48**
+
 - Registro adicional: **1 cliente de teste (`TESTE002`)**
+
 - Clientes inseridos na segunda execução: **0**
 
 A segunda execução confirmou que a integração evita a duplicação de clientes já cadastrados, utilizando `ON CONFLICT (id_cliente) DO NOTHING`.
@@ -165,6 +192,7 @@ A verificação dos relacionamentos entre clientes e vendedores identificou **0 
 A consulta ao PostgreSQL identificou **14 clientes com CEP nulo**:
 
 - **13 clientes** provenientes do CSV tratado.
+
 - **1 cliente de teste**, identificado como `TESTE002`.
 
 O resultado está de acordo com a análise anterior dos dados tratados.
@@ -427,8 +455,11 @@ A conexão foi validada sem a variável `PRIMORA_DB_PASSWORD`, utilizando o coma
 A execução final apresentou:
 
     Clientes carregados: 47
+
     Conexão com PostgreSQL estabelecida com sucesso.
+
     Clientes inseridos no PostgreSQL: 0
+
     Integração concluída com sucesso.
 
 O resultado confirmou que os clientes já estavam cadastrados e que a reexecução não gerou duplicações.
@@ -439,3 +470,105 @@ O aviso de incompatibilidade de collation entre as versões 2.39 e 2.43 permanec
 
 Ambiente virtual recuperado, autenticação PostgreSQL configurada por meio de `~/.pgpass` e integração validada com sucesso em 20/11/2026.
 
+
+---
+
+## 📅 Atualização da integração — 24/11/2026
+
+### Objetivo
+
+Consolidar a integração dos dados originais, tratados e das auditorias no PostgreSQL, utilizando o ORM do Django e a mesma configuração de conexão da API.
+
+### Alterações implementadas
+
+- Substituição da conexão direta e das instruções SQL do script pelo ORM do Django.
+- Inclusão dos modelos `ClienteOriginal` e `Inconsistencia` em `vendas/models.py`.
+- Inclusão do campo `data_registro` em `Auditoria`.
+- Criação e aplicação da migração `0006_clienteoriginal_inconsistencia_and_more.py`.
+- Registro dos dois novos modelos no Django Admin.
+- Utilização das configurações de `config/settings.py` e das variáveis do arquivo local `.env`, sem publicar credenciais.
+- Remoção autorizada do cliente de teste `TESTE002` e do vendedor de teste sem clientes associados.
+
+### Estrutura atual
+
+| Tabela | Finalidade | Registros |
+|---|---|---:|
+| `vendas_vendedor` | Vendedores | 5 |
+| `vendas_clienteoriginal` | Dados originais em JSON | 47 |
+| `vendas_cliente` | Clientes tratados | 47 |
+| `vendas_auditoria` | Transformações do ETL | 91 |
+| `vendas_inconsistencia` | Ocorrências identificadas na validação | 106 |
+| **Total** | | **296** |
+
+### Arquivos utilizados
+
+- `dados/02-clientes_distribuidora_vetor.csv`
+- `dados/tratados/clientes_tratados.csv`
+- `dados/tratados/auditoria_tratamento.csv`
+- `dados/tratados/auditoria_cnpjs.csv`
+- `dados/tratados/auditoria_emails.csv`
+- `dados/tratados/auditoria_inconsistencias.csv`
+- `dados/tratados/auditoria_enderecos.csv`
+
+O relatório `validacao_ceps.csv` permanece disponível como evidência das consultas, sem importação direta pelo script.
+
+### Funções da implementação vigente
+
+| Função | Finalidade |
+|---|---|
+| `ler_csv()` | Ler CSV preservando valores textuais e campos vazios. |
+| `importar_originais()` | Preservar registros originais em JSON. |
+| `importar_clientes()` | Cadastrar vendedores e clientes tratados. |
+| `importar_auditoria()` | Registrar transformações. |
+| `registrar_inconsistencia()` | Registrar uma ocorrência de validação. |
+| `importar_inconsistencias()` | Importar auditorias de CNPJ, e-mail e demais campos. |
+| `importar_auditoria_enderecos()` | Importar ocorrências de CEP e divergências de bairro. |
+| `main()` | Coordenar a integração em uma transação atômica. |
+
+O método `get_or_create()` preserva registros existentes em vez de sobrescrever alterações realizadas pela API. A transação atômica permite reverter as operações da execução em caso de erro. A prevenção de duplicação concorrente não foi validada para todos os modelos.
+
+### Resultados das auditorias
+
+| Transformação | Quantidade |
+|---|---:|
+| Bairros | 33 |
+| Telefones | 25 |
+| Datas | 24 |
+| CNPJs | 9 |
+| **Total** | **91** |
+
+| Inconsistência | Quantidade |
+|---|---:|
+| CNPJ | 47 |
+| E-mail | 14 |
+| Bairro ausente | 1 |
+| Endereços e CEPs | 44 |
+| **Total** | **106** |
+
+As ocorrências não equivalem a 106 clientes distintos. Os 47 CNPJs apresentaram dígitos verificadores inválidos; nenhum foi confirmado cadastralmente. As divergências de endereço são registradas para análise, sem correção automática. O valor retornado pela consulta de bairro pode constar em `valor_tratado` como referência de comparação, não como alteração aplicada. As datas de registro dos modelos correspondem à inserção no banco, não necessariamente ao momento da transformação original.
+
+### Execução e verificações
+
+```bash
+python manage.py migrate
+python scripts/integracao_postgresql.py
+python manage.py test
+python -m unittest discover -s testes -v
+python manage.py check
+```
+
+| Verificação | Resultado |
+|---|---|
+| Migração | Aplicada com sucesso |
+| Integração | 5 vendedores, 47 originais, 47 tratados, 91 transformações e 106 inconsistências |
+| Testes Django | 40 aprovados |
+| Testes ETL | 26 aprovados |
+| Verificação Django | Nenhum problema identificado |
+
+Foram aprovados 66 testes existentes. Esse resultado não implica cobertura integral dos novos modelos, da nova integração ou das novas validações.
+
+### Ambiente e ressalvas
+
+A autenticação foi recuperada mediante conferência da conexão direta e correção da configuração local de `DB_PASSWORD` no `.env`. Não foi necessário redefinir a senha do PostgreSQL nesta sessão. O aviso de incompatibilidade de collation permaneceu, sem impedir as operações. A instalação completa em um ambiente novo, a consulta cadastral externa de CNPJ e os testes específicos adicionais da nova integração permanecem sem validação.
+
+**Registro técnico:** Neidiman Raposo Lima — 24/11/2026.
