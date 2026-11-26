@@ -41,23 +41,14 @@ A implementação do processo ETL, incluindo a carga dos dados tratados no Postg
 ## 🛠️ Tecnologias utilizadas
 
 | Tecnologia | Finalidade |
-
 |---|---|
-
 | 🐍 **Python** | Desenvolvimento das rotinas de processamento e validação |
-
 | 🐼 **Pandas** | Leitura, análise e tratamento dos dados |
-
 | 🐘 **PostgreSQL** | Armazenamento dos dados tratados e persistência da aplicação |
-
 | 🌐 **Django** | Desenvolvimento da aplicação web |
-
 | 🔗 **Django REST Framework** | Construção da API REST |
-
 | 📍 **ViaCEP** | Consulta e conferência de endereços |
-
 | 🧪 **unittest** | Execução dos testes automatizados |
-
 | 🔧 **Git e GitHub** | Controle de versões e colaboração |
 
 ---
@@ -67,77 +58,44 @@ A implementação do processo ETL, incluindo a carga dos dados tratados no Postg
 A estrutura apresentada a seguir destaca os arquivos e diretórios utilizados no processo ETL. A aplicação Django integra o projeto e possui documentação técnica específica.
 
 ```text
-
 📦 projeto_integrador_02_primora_ifb
-
 │
-
 ├── 📂 dados
-
 │   ├── 02-clientes_distribuidora_vetor.csv
-
 │   └── 📂 tratados
-
 │       ├── clientes_tratados.csv
-
 │       ├── auditoria_tratamento.csv
-
 │       ├── auditoria_emails.csv
-
 │       ├── auditoria_enderecos.csv
-
 │       ├── auditoria_cnpjs.csv
 │       ├── auditoria_inconsistencias.csv
 │       └── validacao_ceps.csv
-
 │
-
 ├── 📂 scripts
-
 │   ├── analise_inicial.py
-
 │   ├── tratamento_dados.py
-
 │   ├── validar_cnpjs.py
-
 │   ├── consulta_cep.py
-
 │   ├── comparar_enderecos.py
-
 │   └── integracao_postgresql.py
-
 │
-
 ├── 📂 testes
-
 │   ├── test_bairros.py
-
 │   ├── test_telefones.py
-
 │   ├── test_datas.py
-
 │   ├── test_cnpjs.py
-
 │   └── test_ceps.py
-
 │
-
 ├── 📂 documentacao
-
 │   └── Documentos técnicos de análise, tratamento,
-
 │       validação, modelagem, integração e testes
-
 │
-
 ├── config/
 ├── vendas/
 ├── manage.py
 ├── .env.example
 ├── README.md
-
 └── requirements.txt
-
 ```
 
 > **📌 Observação:** a estrutura acima destaca os componentes do ETL na branch `desenvolvimento_neidiman`. A API Django foi desenvolvida por Sarah Vilanova na branch `desenvolvimento_sarah`, e sua integração com PostgreSQL foi validada em 22/11/2026. A consolidação final das duas frentes permanece em andamento.
@@ -149,27 +107,16 @@ A estrutura apresentada a seguir destaca os arquivos e diretórios utilizados no
 A base original contém **47 clientes e 11 campos cadastrais**.
 
 | Área | Atividade |
-
 |---|---|
-
 | 🏘️ **Bairros** | Padronização de nomes e regiões administrativas |
-
 | 📱 **Telefones** | Padronização de formatos |
-
 | 📅 **Datas** | Padronização das datas de cadastro |
-
 | 🪪 **CNPJs** | Formatação e validação dos dígitos verificadores |
-
 | 🆔 **Identificadores** | Conferência dos códigos de clientes |
-
 | 🏢 **Razões sociais** | Verificação das informações cadastradas |
-
 | 📧 **E-mails** | Identificação de inconsistências |
-
 | 📍 **CEPs** | Consulta e análise de endereços |
-
 | 🏙️ **Cidades e UFs** | Verificação das informações de localização |
-
 | 👥 **Vendedores** | Conferência dos responsáveis cadastrados |
 
 ---
@@ -179,37 +126,24 @@ A base original contém **47 clientes e 11 campos cadastrais**.
 ### ✅ Alterações registradas
 
 | Tipo de alteração | Quantidade |
-
 |---|---:|
-
 | 🏘️ Bairros | 33 |
-
 | 📱 Telefones | 25 |
-
 | 📅 Datas | 24 |
-
 | 🪪 Formatação de CNPJs | 9 |
-
 | **📊 Total de alterações** | **91** |
 
 ### ⚠️ Inconsistências identificadas
 
 | Verificação | Resultado |
-
 |---|---|
-
 | 🪪 CNPJs | 47 registros com dígitos verificadores inválidos |
-
 | 📧 E-mails | 14 ocorrências registradas na auditoria |
-
 | 🔁 E-mails compartilhados | 4 clientes utilizando um mesmo endereço |
-
 | 🔤 Caracteres não ASCII | 10 endereços de e-mail |
-
 | 📍 Endereços | 44 ocorrências registradas no banco |
 | 🏘️ Bairro ausente | 1 ocorrência |
 | **Total de ocorrências no banco** | **106** |
-
 | 🗺️ CEPs | Registros ausentes, inválidos, não encontrados e possíveis divergências |
 
 > **🔐 Integridade dos dados:** a base original foi preservada. As inconsistências foram registradas sem substituição automática por informações não confirmadas.
@@ -221,17 +155,11 @@ A base original contém **47 clientes e 11 campos cadastrais**.
 Os resultados do processamento são armazenados em `dados/tratados/`.
 
 | Arquivo | Finalidade |
-
 |---|---|
-
 | 📄 `clientes_tratados.csv` | Base resultante do tratamento |
-
 | 📝 `auditoria_tratamento.csv` | Registro das transformações realizadas |
-
 | 📧 `auditoria_emails.csv` | Registro de inconsistências nos e-mails |
-
 | 📍 `auditoria_enderecos.csv` | Comparação dos endereços cadastrados com as consultas |
-
 | 🗺️ `validacao_ceps.csv` | Resultados das validações de CEP |
 | `auditoria_cnpjs.csv` | Inconsistências de CNPJ |
 | `auditoria_inconsistencias.csv` | Inconsistências adicionais |
@@ -256,24 +184,85 @@ A carga utiliza o ORM do Django e uma transação atômica. Os registros existen
 
 ---
 
+## 🗃️ Modelagem do banco de dados
+
+### MER — Modelo Entidade-Relacionamento
+
+```mermaid
+flowchart LR
+    V["VENDEDOR"] ---|"1"| R{"ATENDE"}
+    R ---|"0..N"| C["CLIENTE"]
+    A["AUDITORIA"]
+    O["CLIENTE ORIGINAL"]
+    I["INCONSISTÊNCIA"]
+```
+
+Um vendedor pode atender zero ou vários clientes. Cada cliente está associado a exatamente um vendedor. Auditoria, ClienteOriginal e Inconsistencia utilizam o código textual `id_cliente` para identificação lógica, sem chave estrangeira.
+
+### DER — Diagrama Entidade-Relacionamento
+
+```mermaid
+erDiagram
+    VENDAS_VENDEDOR ||--o{ VENDAS_CLIENTE : atende
+    VENDAS_VENDEDOR {
+        int id_vendedor PK
+        varchar nome_vendedor
+    }
+    VENDAS_CLIENTE {
+        int id PK
+        varchar id_cliente UK
+        varchar razao_social
+        varchar cnpj_normalizado
+        varchar telefone_normalizado
+        varchar email
+        varchar bairro_normalizado
+        varchar cep_normalizado
+        date data_cadastro_normalizado
+        int vendedor_id FK
+    }
+    VENDAS_AUDITORIA {
+        int id PK
+        varchar id_cliente
+        varchar campo_alterado
+        text valor_original
+        text valor_tratado
+        text motivo_alteracao
+        timestamptz data_registro
+    }
+    VENDAS_CLIENTEORIGINAL {
+        integer id PK
+        varchar id_cliente UK
+        jsonb dados_originais
+        timestamptz data_importacao
+    }
+    VENDAS_INCONSISTENCIA {
+        integer id PK
+        varchar id_cliente
+        varchar campo
+        text valor_original
+        text valor_tratado
+        text tipo_inconsistencia
+        timestamptz data_registro
+    }
+```
+
+PK: chave primária; FK: chave estrangeira; UK: restrição de unicidade. Os identificadores automáticos das duas novas tabelas são representados genericamente como inteiros.
+
+[Documentação completa da modelagem](documentacao/modelagem_banco.md)
+
+---
+
 ## 🧪 Testes automatizados
 
 Foram implementados **26 testes automatizados**, organizados em arquivos separados por funcionalidade.
 
 | Funcionalidade | Quantidade |
-
 |---|---:|
-
 | 🏘️ Bairros | 4 |
-
 | 📱 Telefones | 5 |
-
 | 📅 Datas | 7 |
-
 | 🪪 CNPJs | 5 |
-
 | 📍 CEPs | 5 |
-
 | **Total** | **26** |
 
 **Resultado:** todos os testes executados foram aprovados.
@@ -283,9 +272,7 @@ Os testes de CEP utilizam respostas simuladas da API ViaCEP, permitindo validar 
 ### ▶️ Executar os testes
 
 ```bash
-
 python -m unittest discover -s testes -p "test_*.py" -v
-
 ```
 
 ---
@@ -293,37 +280,21 @@ python -m unittest discover -s testes -p "test_*.py" -v
 ## 📚 Documentação técnica
 
 | Documento | Conteúdo |
-
 |---|---|
-
 | 🔍 [Diagnóstico inicial](documentacao/diagnostico_inicial.md) | Análise inicial da base de dados |
-
 | 🏘️ [Tratamento de bairros](documentacao/tratamento_bairros.md) | Padronização dos bairros |
-
 | 📱 [Tratamento de telefones](documentacao/tratamento_telefones.md) | Padronização dos telefones |
-
 | 📅 [Tratamento de datas](documentacao/tratamento_datas.md) | Padronização das datas |
-
 | 🪪 [Tratamento de CNPJs](documentacao/tratamento_cnpjs.md) | Formatação dos CNPJs |
-
 | 📧 [Validação de e-mails](documentacao/validacao_emails.md) | Análise das inconsistências |
-
 | 📍 [Validação de CEPs](documentacao/validacao_ceps.md) | Consultas e verificações de CEP |
-
 | 🗂️ [Validação de campos cadastrais](documentacao/validacao_campos_cadastrais.md) | Conferência dos demais campos |
-
 | 🧪 [Testes e validação final](documentacao/testes_validacao_final.md) | Registro dos testes e verificações |
-
 | 🧪 [Testes automatizados](documentacao/testes_automatizados.md) | Documentação dos 26 testes automatizados |
-
 | 🐘 [Integração PostgreSQL](documentacao/integracao_postgresql.md) | Implementação e validação da integração |
-
 | 🗃️ [Modelagem do banco](documentacao/modelagem_banco.md) | Estrutura e decisões de modelagem |
-
 | 📊 [Relatório técnico do ETL](documentacao/relatorio_tecnico_etl.md) | Consolidação do desenvolvimento e das decisões técnicas |
-
 | 🌐 [Revisão técnica da API](documentacao/revisao_api_sarah.md) | Validação das migrações, endpoints, documentação interativa e 40 testes automatizados da API Django |
-
 | 🌐 [Documentação da API — Distribuidora Vetor](documentacao/README_api.md) | Instalação, configuração, endpoints, autenticação e testes da API Django REST Framework |
 
 ---
@@ -444,8 +415,11 @@ python manage.py runserver
 ```
 
 - Administração: `http://127.0.0.1:8000/admin/`
+
 - Swagger: `http://127.0.0.1:8000/api/docs/`
+
 - ReDoc: `http://127.0.0.1:8000/api/redoc/`
+
 - OpenAPI: `http://127.0.0.1:8000/api/schema/`
 
 Para interromper o servidor, pressione Ctrl+C. Consulte a [documentação da API](documentacao/README_api.md) para endpoints e autenticação.
@@ -470,41 +444,31 @@ Com o ambiente virtual Python ativado, execute os scripts a partir da raiz do pr
 **1. Tratamento dos dados**
 
 ```bash
-
 python scripts/tratamento_dados.py
-
 ```
 
 **2. Validação dos CNPJs**
 
 ```bash
-
 python scripts/validar_cnpjs.py
-
 ```
 
 **3. Consulta de CEPs**
 
 ```bash
-
 python scripts/consulta_cep.py
-
 ```
 
 **4. Comparação dos endereços**
 
 ```bash
-
 python scripts/comparar_enderecos.py
-
 ```
 
 **5. Testes automatizados**
 
 ```bash
-
 python -m unittest discover -s testes -p "test_*.py" -v
-
 ```
 
 As dependências estão relacionadas no arquivo `requirements.txt`.
@@ -556,11 +520,8 @@ Após gerar os CSVs, execute `python scripts/integracao_postgresql.py` com o ban
 ## 👩‍💻 Equipe
 
 | Integrante | Área de atuação |
-
 |---|---|
-
 | **Neidiman Raposo Lima** | Tratamento, padronização, validação, auditoria de dados e integração ETL/PostgreSQL |
-
 | **Sarah Vilanova** | Desenvolvimento da API Django REST Framework |
 
 ---
